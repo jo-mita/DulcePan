@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="DulcePan.API/DulcePan.API.csproj" />
+  <Project Path="DulcePan.Application/DulcePan.Application.csproj" />
+  <Project Path="DulcePan.Domain/DulcePan.Domain.csproj" />
+  <Project Path="DulcePan.Infrastructure/DulcePan.Infrastructure.csproj" />
+  <Project Path="DulcePan.Sync/DulcePan.Sync.csproj" />
+</Solution>
