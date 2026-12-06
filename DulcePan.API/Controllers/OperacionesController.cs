@@ -16,10 +16,15 @@ public class OperacionesController(IDulcePanDbContext db) : ControllerBase
     [HttpGet("inventario")]
     public async Task<IActionResult> GetInventarioConsolidado()
     {
-        // Se carga en memoria porque PrecioFinal (precio con descuento) se calcula en C#, no en SQL.
+        // Se ordena y limita en SQL (máx. 50 registros); luego se proyecta en memoria
+        // porque PrecioFinal (precio con descuento) se calcula en C#, no en SQL.
+        const int limiteRegistros = 50;
         var filas = await db.InventariosSucursal
             .Include(i => i.Sucursal)
             .Include(i => i.Producto)
+            .OrderBy(i => i.Producto!.Nombre)
+            .ThenBy(i => i.Sucursal!.Nombre)
+            .Take(limiteRegistros)
             .ToListAsync();
 
         var data = filas
