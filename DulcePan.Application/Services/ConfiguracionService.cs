@@ -213,6 +213,6 @@ public partial class ConfiguracionService(IDulcePanDbContext db, NegocioOptions 
     private static partial Regex ColorHex();
 
     // /uploads/... = fotos subidas desde el admin; /catalogo/... = fotos de los productos de la app de escritorio
-    [GeneratedRegex(@"^(/uploads/[a-f0-9]{32}\.(jpg|png|webp)|/catalogo/[a-z0-9-]{1,60}\.(png|svg))$")]
+    [GeneratedRegex(@"^(/uploads/[a-f0-9]{32}\.(jpg|png|webp)|/catalogo/[a-z0-9-]{1,60}\.(jpg|png|svg|webp))$")]
     private static partial Regex ImagenPropia();
 }

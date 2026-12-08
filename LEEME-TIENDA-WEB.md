@@ -97,8 +97,9 @@ y elige la sucursal que prepara y despacha el pedido.
 Al arrancar, la API agrega **31 productos dominicanos** una sola vez (no toca los que ya existen): quipe, catibía, pastelitos de pollo y de carne,
 empanadas de pizza y de queso, yaniqueque, casabe, pan de coco, bizcocho dominicano de ron, quesillo, majarete, habichuelas con dulce,
 dulce de leche cortada, coquitos, jugos de chinola y tamarindo, batidas de lechosa y zapote, avena fría, café colado y más.
-Entran con descripción, stock por sucursal y las categorías ya existentes. Sus imágenes son **ilustraciones provisionales**
-(`DulcePan.API/wwwroot/catalogo/*.svg`): cámbialas por fotos reales en **⚙️ Administración → Productos**. Precios y stock también se ajustan ahí.
+Entran con descripción, stock por sucursal y las categorías ya existentes. Todos los productos traen **fotos reales**
+(`DulcePan.API/wwwroot/catalogo/*.jpg`, 640×640). Al arrancar, la API se las pone una sola vez a los productos que no tienen foto
+o que tenían la ilustración vieja; nunca reemplaza una foto subida desde **⚙️ Administración → Productos**. Precios y stock también se ajustan ahí.
 
 ## Activar la IA del chat
 Sin clave, el chat funciona con un **asistente básico** por palabras clave.

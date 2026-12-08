@@ -247,6 +247,31 @@ public class CatalogoAdminService(IDulcePanDbContext db)
     public Task<int> SembrarCatalogoDominicanoAsync() =>
         SembrarAsync(CatalogoDominicano.ClaveConfiguracion, CatalogoDominicano.Productos);
 
+    /// <summary>
+    /// Pone las fotos reales de <see cref="FotosCatalogo"/> a los productos que no tienen foto o que todavía usan
+    /// la ilustración vieja de /catalogo. Una sola vez por base de datos; no toca fotos subidas desde el admin.
+    /// </summary>
+    public async Task<int> AplicarFotosCatalogoAsync()
+    {
+        if (await db.Configuraciones.AnyAsync(c => c.Clave == FotosCatalogo.ClaveConfiguracion)) return 0;
+
+        var cambiados = 0;
+        foreach (var producto in await db.Productos.ToListAsync())
+        {
+            if (!FotosCatalogo.PorNombre.TryGetValue(producto.Nombre.Trim(), out var archivo)) continue;
+            var nueva = "/catalogo/" + archivo;
+            var actual = producto.ImagenUrl;
+            var reemplazable = string.IsNullOrWhiteSpace(actual) || actual.StartsWith("/catalogo/", StringComparison.Ordinal);
+            if (!reemplazable || actual == nueva) continue;
+            producto.ImagenUrl = nueva;
+            cambiados++;
+        }
+
+        db.Configuraciones.Add(new Configuracion { Clave = FotosCatalogo.ClaveConfiguracion, Valor = $"{{\"productos\":{cambiados}}}" });
+        await db.SaveChangesAsync();
+        return cambiados;
+    }
+
     private async Task<int> SembrarAsync(
         string clave,
         IEnumerable<(string Nombre, string Categoria, decimal Precio, int Stock, string Imagen, decimal Descuento, string Descripcion)> catalogo)

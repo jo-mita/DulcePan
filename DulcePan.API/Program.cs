@@ -175,6 +175,11 @@ using (var scope = app.Services.CreateScope())
     var dominicanos = await catalogoAdmin.SembrarCatalogoDominicanoAsync();
     if (dominicanos > 0)
         app.Logger.LogInformation("Se agregaron {Cantidad} productos dominicanos al catálogo.", dominicanos);
+
+    // Fotos reales de los productos (wwwroot/catalogo): se ponen una sola vez y no tocan las fotos subidas desde el admin
+    var conFoto = await catalogoAdmin.AplicarFotosCatalogoAsync();
+    if (conFoto > 0)
+        app.Logger.LogInformation("Se pusieron fotos reales a {Cantidad} productos.", conFoto);
 }
 
 // Cabeceras de seguridad básicas
