@@ -24,6 +24,7 @@ Después, en **⚙️ Administración → Usuarios**, crea una cuenta para cada 
 
 Cada usuario nuevo entra con una contraseña temporal y la cambia al primer inicio de sesión.
 Si alguien la olvida, un administrador la restablece desde la misma pantalla.
+Si el que olvidó la contraseña es el propio `admin`: crea un archivo vacío llamado `restablecer-admin.txt` dentro de `DulcePan.API` y reinicia el programa. El admin vuelve a la contraseña inicial (`DulcePan2026`) y debe cambiarla al entrar.
 
 Seguridad: la sesión vive en una cookie que el navegador no deja leer a JavaScript, dura 12 h de uso,
 y se cierra sola si el administrador desactiva al usuario o le cambia la contraseña.
@@ -40,7 +41,11 @@ Tras 8 intentos fallidos, el usuario queda bloqueado 10 minutos (reiniciar el pr
 - **Apariencia**: foto del local para el fondo de la portada (si no subes ninguna, se usa la ilustración
   `DulcePan.Tienda/public/fachada-dulcepan.svg`) y **paletas de colores** con un interruptor:
   apagado, la tienda usa sus colores de siempre; encendido, usa la paleta elegida (Chocolate, Pistacho, Fresa, Noche o tus propios colores).
-- **Datos del negocio**: teléfono, WhatsApp, correo, horario, redes sociales y descripción.
+- **Datos del negocio**: teléfono, WhatsApp, correo, redes sociales y descripción.
+  - **Horario de la semana**: cada día con su interruptor Abierto/Cerrado y sus horas. La tienda lo muestra en una tabla con el día de hoy resaltado.
+  - **Estado de la tienda ahora**: *Según el horario*, *Abierta* o *Cerrada*. Cambia al instante el cartel de la puerta en la portada
+    (la ilustración usa `fachada-dulcepan.svg` o `fachada-dulcepan-cerrado.svg`) y el aviso "Abierto ahora / Cerrado ahora".
+- **Repartidores**: motorizados para los pedidos a domicilio. En *Pedidos* se elige uno disponible y el pedido pasa a "En camino".
 
 Las fotos se guardan en `DulcePan.API/wwwroot/uploads`. Solo se aceptan JPG, PNG o WebP de hasta 5 MB,
 y se revisa que el archivo sea realmente una imagen.
@@ -137,3 +142,16 @@ Todo lo de la app de escritorio (DulcePan.Desktop) ahora vive en el POS y en la 
 - **Reportes diarios** y **Control de Caja** también cuentan Apple Pay.
 - **Colores**: la paleta de la app (marrón, caramelo, crema, verde y rojo) en todo el panel.
 - La contraseña de administrador de la app de escritorio la reemplaza el inicio de sesión con usuarios (Administrador / Cajero).
+
+## Pedidos a domicilio tomados en el POS
+En **6. Pedidos Online → + Nuevo pedido a domicilio** el personal registra pedidos que llegan por teléfono o WhatsApp:
+nombre, teléfono, dirección exacta, punto de referencia, pago **contra entrega** o **transferencia**, y los productos.
+La mercancía queda apartada al instante (ni la tienda web ni el mostrador la pueden vender).
+Flujo: Nuevo → (preparando / listo) → **Asignar repartidor** (pasa a *En camino*) → **Facturar y marcar entregado** (guarda la hora de entrega)
+o **Cancelar** (la mercancía vuelve a estar disponible).
+
+## Si alguien olvida su contraseña
+- Un administrador la restablece en **Administración → Usuarios**.
+- Si es el `admin`: crea un archivo vacío `restablecer-admin.txt` dentro de `DulcePan.API` y reinicia el programa.
+- Para varios usuarios a la vez: crea `restablecer-usuarios.txt` en `DulcePan.API` con una línea por usuario,
+  `usuario=ContraseñaTemporal`, y reinicia. El archivo se borra solo y cada uno debe cambiar su contraseña al entrar.

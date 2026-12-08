@@ -127,10 +127,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .portada-texto > p { margin-top: 1.25rem; font-size: 1.15rem; max-width: 46ch; color: rgba(255, 255, 255, 0.9); }
 .portada-botones { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; }
 .portada .btn-borde { background: rgba(var(--corteza-rgb), 0.35); }
-.portada-texto > .portada-horario {
-  display: inline-block; margin-top: 1.5rem; font-size: 0.95rem; color: #fff;
-  padding: 0.35rem 0.8rem; border-radius: 999px; background: rgba(var(--azulejo-rgb), 0.85);
+.estado-tienda {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.65rem; margin-top: 1.5rem;
+  padding: 0.5rem 1rem 0.5rem 0.85rem; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(4px); color: #fff; font-size: 0.95rem;
 }
+.estado-punto { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.25); }
+.estado-tienda.cerrada .estado-punto { background: #f87171; box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.25); }
+.estado-detalle { color: rgba(255, 255, 255, 0.85); }
+.estado-detalle::before { content: '·'; margin-right: 0.65rem; opacity: 0.7; }
 
 /* Las etiquetas de precio colgando de un cordel: el detalle que distingue la página */
 .etiquetas-colgantes {
@@ -228,7 +234,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sucursales li { border-top: 4px solid var(--azulejo); padding-top: 1rem; }
 .sucursales li p { margin: 0.35rem 0 0.6rem; color: var(--gris-corteza); }
 .sucursales li a { font-weight: 700; color: var(--azulejo); }
-.sucursales > .horario { margin-top: 2rem; }
+/* Horario de la semana: tarjeta con el marrón del pie de página */
+.horario-tarjeta {
+  margin-top: 2rem; max-width: 460px; padding: 1.25rem 1.5rem 1rem;
+  background: var(--corteza); color: #f3e9df; border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(var(--corteza-rgb), 0.25);
+}
+.horario-tarjeta h3 { color: var(--mantequilla); font-size: 1.15rem; margin-bottom: 0.6rem; }
+.horario-tabla { width: 100%; border-collapse: collapse; }
+.horario-tabla th, .horario-tabla td { padding: 0.55rem 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.12); text-align: left; font-weight: 500; }
+.horario-tabla tr:first-child th, .horario-tabla tr:first-child td { border-top: 0; }
+.horario-tabla td { text-align: right; font-variant-numeric: tabular-nums; }
+.horario-tabla tr.hoy th, .horario-tabla tr.hoy td { color: #fff; font-weight: 700; }
+.horario-tabla tr.hoy { background: rgba(255, 255, 255, 0.08); }
+.horario-hoy {
+  margin-left: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+  background: var(--mantequilla); color: var(--corteza); vertical-align: middle;
+}
+.horario-cerrado { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: rgba(248, 113, 113, 0.2); color: #fecaca; }
 
 /* ---------- Pie ---------- */
 .pie { background: var(--corteza); color: #f3e9df; padding: 2.5rem clamp(1rem, 5vw, 4rem); display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1.5rem; }
@@ -402,4 +425,3 @@ input[aria-invalid='true'] { border-color: var(--error); }
 .sucursales-opciones { display: grid; gap: 0.5rem; }
 .opcion-sucursal { padding-block: 0.7rem; }
 .opcion-sucursal small { display: block; }
-

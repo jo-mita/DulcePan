@@ -5,6 +5,7 @@ import { AdminCategorias } from './AdminCategorias';
 import { AdminNegocio } from './AdminNegocio';
 import { AdminProductos } from './AdminProductos';
 import { AdminUsuarios } from './AdminUsuarios';
+import { AdminRepartidores } from './AdminRepartidores';
 
 export type SetMensaje = (m: { tipo: 'ok' | 'err'; texto: string } | null) => void;
 
@@ -20,6 +21,7 @@ const SECCIONES = [
   { id: 'categorias', nombre: 'Categorías' },
   { id: 'apariencia', nombre: 'Apariencia de la tienda' },
   { id: 'negocio', nombre: 'Datos del negocio' },
+  { id: 'repartidores', nombre: 'Repartidores' },
   { id: 'usuarios', nombre: 'Usuarios' },
 ] as const;
 
@@ -48,6 +50,7 @@ export function AdminPanel({ usuarioId, sucursales, onCambioCatalogo, setMensaje
       {seccion === 'categorias' && <AdminCategorias onCambio={onCambioCatalogo} setMensaje={setMensaje} />}
       {seccion === 'apariencia' && <AdminApariencia setMensaje={setMensaje} />}
       {seccion === 'negocio' && <AdminNegocio setMensaje={setMensaje} />}
+      {seccion === 'repartidores' && <AdminRepartidores setMensaje={setMensaje} />}
       {seccion === 'usuarios' && <AdminUsuarios usuarioId={usuarioId} setMensaje={setMensaje} />}
     </div>
   );

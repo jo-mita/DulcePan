@@ -328,3 +328,50 @@ input, select {
 .inv-categoria td { background: #f7eadb; font-weight: 700; color: #5a3a22; padding-top: 0.45rem; padding-bottom: 0.45rem; }
 .inv-codigo { color: #8a7766; font-size: 0.85rem; white-space: nowrap; }
 .inv-vacio { color: #8a7766; padding: 0.75rem; }
+
+/* ---------- Datos del negocio: estado y horario ---------- */
+.negocio-bloque { margin: 1.25rem 0; padding-top: 1rem; border-top: 1px solid #ead9c6; }
+.negocio-bloque h4 { margin: 0 0 0.25rem; color: #5a3a22; }
+.negocio-bloque-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.estado-opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.75rem; }
+.estado-opcion {
+  display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; text-align: left;
+  padding: 0.85rem 1rem; border-radius: 10px; border: 2px solid #ead9c6; background: #fffaf4; cursor: pointer; font: inherit; color: #3a2415;
+}
+.estado-opcion span { font-size: 0.85rem; color: #6b5a4a; }
+.estado-opcion strong::before { content: ''; display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 50%; margin-right: 0.45rem; background: #9ca3af; }
+.estado-opcion.estado-abierto strong::before { background: #16a34a; }
+.estado-opcion.estado-cerrado strong::before { background: #dc2626; }
+.estado-opcion.estado-auto strong::before { background: #d97706; }
+.estado-opcion.activa { border-color: #7a4a26; background: #fff1e0; box-shadow: 0 0 0 3px rgba(122, 74, 38, 0.15); }
+.estado-opcion.estado-cerrado.activa { border-color: #b23a2e; background: #fdecea; }
+.estado-opcion.estado-abierto.activa { border-color: #15803d; background: #ecfdf3; }
+.estado-opcion:disabled { opacity: 0.6; cursor: wait; }
+.tabla-horario { width: 100%; border-collapse: collapse; }
+.tabla-horario th, .tabla-horario td { padding: 0.5rem 0.6rem; border-bottom: 1px solid #f0e4d6; text-align: left; vertical-align: middle; }
+.tabla-horario thead th { font-size: 0.8rem; color: #8a7766; font-weight: 600; }
+.tabla-horario tbody th { font-weight: 700; color: #3a2415; width: 22%; }
+.tabla-horario input[type=time] { margin: 0; max-width: 150px; }
+.tabla-horario tr.dia-cerrado th, .tabla-horario tr.dia-cerrado input { opacity: 0.55; }
+.dia-switch { display: inline-flex; align-items: center; gap: 0.6rem; }
+.btn-link { background: none; border: 0; padding: 0; color: #7a4a26; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+@media (max-width: 760px) { .estado-opciones { grid-template-columns: 1fr; } }
+.tabla-horario tbody th { background: transparent; }
+.negocio-bloque .ayuda { display: block; margin-top: 0.6rem; }
+.grid-negocio textarea { width: 100%; box-sizing: border-box; }
+
+/* ---------- Pedidos a domicilio y repartidores ---------- */
+.asignar-fila { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.asignar-fila select { margin: 0; width: auto; min-width: 160px; }
+.form-pedido-dom { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.form-pedido-dom .ancho-completo { grid-column: 1 / -1; }
+.form-pedido-dom label, .modal-panel > label { display: block; font-weight: 600; font-size: 0.9rem; margin-top: 0.5rem; }
+.pd-subtitulo { margin: 1.25rem 0 0.25rem; color: #5a3a22; }
+.pd-resultados { list-style: none; padding: 0; margin: 0.25rem 0 0.5rem; border: 1px solid #ead9c6; border-radius: 8px; }
+.pd-resultados li { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.4rem 0.6rem; border-top: 1px solid #f3e7d9; }
+.pd-resultados li:first-child { border-top: 0; }
+.pd-tabla input[type=number] { width: 80px; margin: 0; }
+.pd-total { margin-top: 1rem; font-size: 1.05rem; }
+@media (max-width: 700px) { .form-pedido-dom { grid-template-columns: 1fr; } }
+.ancho-grid { grid-column: 1 / -1; }
+tr.fila-activa td { background: #fff7ec; }

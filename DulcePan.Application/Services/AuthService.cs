@@ -100,6 +100,48 @@ public class AuthService(IDulcePanDbContext db)
         return true;
     }
 
+    /// <summary>
+    /// Recuperación: deja al usuario 'admin' con una contraseña temporal (que debe cambiar al entrar),
+    /// activo, desbloqueado y con sus sesiones anteriores cerradas. Si no existe, lo crea.
+    /// </summary>
+    public async Task RestablecerAdminAsync(string contrasenaTemporal)
+    {
+        var admin = await db.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario == "admin");
+        if (admin is null)
+        {
+            admin = new Usuario { NombreCompleto = "Administrador", NombreUsuario = "admin" };
+            db.Usuarios.Add(admin);
+        }
+        admin.Rol = RolesUsuario.Admin;
+        admin.Activo = true;
+        admin.ContrasenaHash = HasherContrasenas.Hash(contrasenaTemporal);
+        admin.DebeCambiarContrasena = true;
+        admin.IntentosFallidos = 0;
+        admin.BloqueadoHastaUtc = null;
+        admin.SelloSeguridad = Guid.NewGuid().ToString("N");
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Recuperación desde la PC del negocio: pone una contraseña temporal a un usuario que ya existe
+    /// (debe cambiarla al entrar), lo desbloquea y cierra sus sesiones. Devuelve false si no existe.
+    /// </summary>
+    public async Task<bool> RestablecerPorNombreAsync(string nombreUsuario, string contrasenaTemporal)
+    {
+        var nombre = (nombreUsuario ?? string.Empty).Trim().ToLowerInvariant();
+        var usuario = await db.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario == nombre);
+        if (usuario is null) return false;
+        var error = HasherContrasenas.ValidarPolitica(contrasenaTemporal);
+        if (error is not null) throw new InvalidOperationException($"{nombre}: {error}");
+        usuario.ContrasenaHash = HasherContrasenas.Hash(contrasenaTemporal);
+        usuario.DebeCambiarContrasena = true;
+        usuario.IntentosFallidos = 0;
+        usuario.BloqueadoHastaUtc = null;
+        usuario.SelloSeguridad = Guid.NewGuid().ToString("N");
+        await db.SaveChangesAsync();
+        return true;
+    }
+
     // ---------------- Administración de usuarios ----------------
 
     public async Task<List<UsuarioAdminDto>> ListarAsync()

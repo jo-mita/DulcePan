@@ -10,6 +10,18 @@ export interface NegocioInfo {
   pasarela: { nombre: string; esSimulada: boolean };
   apariencia: Apariencia;
   delivery: DeliveryInfo;
+  horarioSemanal: HorarioDia[];
+  estadoTienda: 'auto' | 'abierto' | 'cerrado';
+  abiertoAhora: boolean;
+  /** 0 = domingo … 6 = sábado, en hora de República Dominicana */
+  diaHoy: number;
+}
+
+export interface HorarioDia {
+  dia: number;
+  abierto: boolean;
+  abre: string;
+  cierra: string;
 }
 
 export interface DeliveryInfo {

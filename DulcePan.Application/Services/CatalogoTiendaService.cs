@@ -11,7 +11,8 @@ namespace DulcePan.Application.Services;
 /// </summary>
 public class CatalogoTiendaService(IDulcePanDbContext db, ConfiguracionService configuracion, IPasarelaPago pasarela, DeliveryOptions delivery)
 {
-    private static readonly string[] EstadosQueReservan =
+    /// <summary>Estados en los que un pedido tiene mercancía apartada (aún no facturado ni cancelado).</summary>
+    public static readonly string[] EstadosQueReservan =
         [EstadosPedido.Nuevo, EstadosPedido.EnPreparacion, EstadosPedido.Listo, EstadosPedido.EnCamino];
 
     public async Task<NegocioInfoDto> ObtenerNegocioAsync()
@@ -25,12 +26,16 @@ public class CatalogoTiendaService(IDulcePanDbContext db, ConfiguracionService c
             negocio.Telefono,
             negocio.WhatsApp,
             negocio.Email,
-            negocio.Horario,
+            ConfiguracionService.DescribirHorario(negocio.HorarioSemanal),
             new RedesSocialesDto(negocio.Instagram, negocio.Facebook, negocio.TikTok),
             new PasarelaInfoDto(pasarela.Nombre, pasarela.EsSimulada),
             apariencia,
             new DeliveryInfoDto(delivery.Activo, delivery.CostoEnvio, delivery.EnvioGratisDesde,
-                delivery.PedidoMinimo, delivery.TiempoEstimado, delivery.Zonas));
+                delivery.PedidoMinimo, delivery.TiempoEstimado, delivery.Zonas),
+            negocio.HorarioSemanal,
+            negocio.EstadoTienda,
+            ConfiguracionService.EstaAbierta(negocio, DateTime.UtcNow),
+            ConfiguracionService.DiaDeHoy(DateTime.UtcNow));
     }
 
     /// <summary>Categorías encendidas, en el orden que se eligió en el admin.</summary>

@@ -488,3 +488,9 @@ DulcePan.API/wwwroot/uploads/
 *.db
 *.db-wal
 *.db-shm
+
+restablecer-admin.txt
+resultado-github.txt
+subir-a-github.bat
+restablecer-usuarios.txt
+subir-cambios-github.bat

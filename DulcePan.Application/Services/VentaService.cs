@@ -13,13 +13,15 @@ public class VentaService(IDulcePanDbContext db)
     public async Task<VentaResponseDto> RegistrarVentaAsync(
         CrearVentaRequest request,
         decimal cargoEnvio = 0,
-        IReadOnlyDictionary<Guid, decimal>? preciosPactados = null)
+        IReadOnlyDictionary<Guid, decimal>? preciosPactados = null,
+        Guid? pedidoId = null)
     {
         if (request.Items == null || request.Items.Count == 0)
             throw new InvalidOperationException("La venta debe tener al menos un producto.");
 
         // "Online" = pedido de la tienda web ya cobrado por la pasarela (no entra efectivo a la gaveta)
-        string[] metodosValidos = ["Efectivo", "Tarjeta", "ApplePay", "Credito", "Online"];
+        // "Transferencia" = pedido a domicilio pagado por transferencia bancaria (tampoco entra a la gaveta)
+        string[] metodosValidos = ["Efectivo", "Tarjeta", "ApplePay", "Credito", "Online", "Transferencia"];
         if (!metodosValidos.Contains(request.MetodoPago))
             throw new InvalidOperationException("Método de pago no válido.");
 
@@ -81,6 +83,19 @@ public class VentaService(IDulcePanDbContext db)
 
         decimal total = 0;
 
+        // Mercancía apartada para pedidos (web o a domicilio) que todavía no se han facturado.
+        // No se puede vender en mostrador lo que ya está comprometido con un cliente.
+        // Al facturar un pedido, lo suyo no cuenta como apartado (pedidoId).
+        var pedidosAbiertos = await db.Pedidos
+            .Include(p => p.Detalles)
+            .Where(p => p.SucursalId == sucursal.Id && p.VentaId == null && CatalogoTiendaService.EstadosQueReservan.Contains(p.Estado))
+            .ToListAsync();
+        var apartado = pedidosAbiertos
+            .Where(p => p.Id != pedidoId)
+            .SelectMany(p => p.Detalles)
+            .GroupBy(d => d.ProductoId)
+            .ToDictionary(g => g.Key, g => g.Sum(d => d.Cantidad));
+
         foreach (var item in request.Items)
         {
             var producto = await db.Productos.FindAsync(item.ProductoId)
@@ -90,8 +105,12 @@ public class VentaService(IDulcePanDbContext db)
                 .FirstOrDefaultAsync(i => i.SucursalId == sucursal.Id && i.ProductoId == producto.Id)
                 ?? throw new InvalidOperationException($"El producto {producto.Nombre} no tiene inventario en {sucursal.Nombre}.");
 
-            if (invSucursal.Stock < item.Cantidad)
-                throw new InvalidOperationException($"Stock insuficiente de {producto.Nombre} en {sucursal.Nombre} (Disponible: {invSucursal.Stock}).");
+            var reservado = apartado.TryGetValue(producto.Id, out var r) ? r : 0;
+            var disponible = Math.Max(0, invSucursal.Stock - reservado);
+            if (disponible < item.Cantidad)
+                throw new InvalidOperationException(reservado > 0
+                    ? $"Stock insuficiente de {producto.Nombre} en {sucursal.Nombre}: hay {invSucursal.Stock}, pero {reservado} están apartados para pedidos (disponible: {disponible})."
+                    : $"Stock insuficiente de {producto.Nombre} en {sucursal.Nombre} (Disponible: {invSucursal.Stock}).");
 
             invSucursal.Stock -= item.Cantidad;
             invSucursal.UpdatedAtUtc = DateTime.UtcNow;

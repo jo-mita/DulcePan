@@ -7,6 +7,7 @@ import { DatosTarjeta, PagoModal } from './components/PagoModal';
 import { PedidosOnline } from './components/PedidosOnline';
 import { AdminPanel } from './components/admin/AdminPanel';
 import {
+  Abono,
   Cliente,
   ConversacionResumen,
   PedidoOnline,
@@ -71,6 +72,12 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
 
   // Abonos Clientes
   const [abono, setAbono] = useState({ clienteId: '', monto: 0, metodoPago: 'Efectivo', nota: 'Abono a cuenta' });
+  const [abonos, setAbonos] = useState<Abono[]>([]);
+  // Historial de abonos de la sucursal elegida (RF-14 / RF-01)
+  useEffect(() => {
+    if (!sucursalActual) return;
+    dulcePanApi.getAbonos(sucursalActual).then(setAbonos).catch(() => setAbonos([]));
+  }, [sucursalActual, clientes]);
 
   // Tienda web: pedidos y chat (se actualizan solos cada 5 segundos)
   const [pedidosOnline, setPedidosOnline] = useState<PedidoOnline[]>([]);
@@ -575,6 +582,7 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
                 <div><strong>Apple Pay:</strong> RD$ {(reporte.consolidado.totalApplePay ?? 0).toFixed(2)}</div>
                 <div><strong>Crédito:</strong> RD$ {reporte.consolidado.totalCredito.toFixed(2)}</div>
                 <div><strong>En línea:</strong> RD$ {(reporte.consolidado.totalOnline ?? 0).toFixed(2)}</div>
+                <div><strong>Transferencia:</strong> RD$ {(reporte.consolidado.totalTransferencia ?? 0).toFixed(2)}</div>
                 <div><strong>Facturas Emitidas:</strong> {reporte.consolidado.cantidadFacturas}</div>
               </div>
             </div>
@@ -591,19 +599,21 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
                     <th>Apple Pay</th>
                     <th>Crédito</th>
                     <th>En línea</th>
+                    <th>Transferencia</th>
                     <th>Total Sucursal</th>
                   </tr>
                 </thead>
                 <tbody>
                   {reporte.porSucursal.map((s) => (
-                    <tr key={s.sucursal}>
-                      <td><strong>{s.sucursal}</strong></td>
+                    <tr key={s.sucursal} className={s.sucursal === sucursales.find((x) => x.id === sucursalActual)?.nombre ? 'fila-activa' : ''}>
+                      <td><strong>{s.sucursal}</strong>{s.sucursal === sucursales.find((x) => x.id === sucursalActual)?.nombre && <span className="badge badge-ok" style={{ marginLeft: 6 }}>Activa</span>}</td>
                       <td>{s.cantidadVentas}</td>
                       <td>RD$ {s.efectivo.toFixed(2)}</td>
                       <td>RD$ {s.tarjeta.toFixed(2)}</td>
                       <td>RD$ {(s.applePay ?? 0).toFixed(2)}</td>
                       <td>RD$ {s.credito.toFixed(2)}</td>
                       <td>RD$ {(s.online ?? 0).toFixed(2)}</td>
+                      <td>RD$ {(s.transferencia ?? 0).toFixed(2)}</td>
                       <td><strong>RD$ {s.total.toFixed(2)}</strong></td>
                     </tr>
                   ))}
@@ -702,11 +712,47 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
                   required
                 />
 
+                <label htmlFor="abono-metodo">Forma de pago:</label>
+                <select id="abono-metodo" value={abono.metodoPago} onChange={(e) => setAbono({ ...abono, metodoPago: e.target.value })}>
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Transferencia">Transferencia</option>
+                </select>
+
                 <label>Nota:</label>
                 <input value={abono.nota} onChange={(e) => setAbono({ ...abono, nota: e.target.value })} />
 
                 <button className="btn" type="submit">Aplicar Abono</button>
               </form>
+            </div>
+
+            <div className="card ancho-grid">
+              <h3>Abonos registrados en {sucursales.find((s) => s.id === sucursalActual)?.nombre ?? 'esta sucursal'}</h3>
+              {abonos.length === 0 ? (
+                <p className="muted">Todavía no hay abonos en esta sucursal.</p>
+              ) : (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Cliente</th>
+                      <th>Monto</th>
+                      <th>Forma de pago</th>
+                      <th>Nota</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {abonos.map((a) => (
+                      <tr key={a.id}>
+                        <td>{new Date(a.fechaUtc).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short' })}</td>
+                        <td><strong>{a.clienteNombre}</strong></td>
+                        <td>RD$ {a.monto.toFixed(2)}</td>
+                        <td>{a.metodoPago}</td>
+                        <td>{a.nota || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
         )}
@@ -718,6 +764,7 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
             sucursales={sucursales}
             sucursalActual={sucursalActual}
             turnosCaja={turnosCaja}
+            inventario={inventario}
             verTodas={verTodasSucursales}
             setVerTodas={setVerTodasSucursales}
             verCerrados={verPedidosCerrados}

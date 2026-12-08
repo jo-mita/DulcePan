@@ -61,6 +61,7 @@ export interface ReporteDiario {
     totalApplePay: number;
     totalCredito: number;
     totalOnline: number;
+    totalTransferencia: number;
     cantidadFacturas: number;
   };
   porSucursal: {
@@ -71,6 +72,7 @@ export interface ReporteDiario {
     applePay: number;
     credito: number;
     online: number;
+    transferencia: number;
     total: number;
   }[];
 }
@@ -133,7 +135,7 @@ export interface PedidoOnline {
   clienteNombre: string;
   clienteTelefono: string;
   nota: string;
-  formaPago: 'EnLinea' | 'EnTienda';
+  formaPago: 'EnLinea' | 'EnTienda' | 'Transferencia';
   estadoPago: 'Pendiente' | 'Pagado' | 'Rechazado';
   referenciaPago: string | null;
   estado: EstadoPedido;
@@ -146,6 +148,45 @@ export interface PedidoOnline {
   referenciaEntrega: string;
   costoEnvio: number;
   detalles: DetallePedido[];
+  repartidorId: string | null;
+  repartidorNombre: string | null;
+  /** Hora en que se entregó (al facturar). */
+  entregadoUtc: string | null;
+  /** Web = tienda; POS = tomado por el personal (teléfono/WhatsApp). */
+  origen: 'Web' | 'POS';
+}
+
+export interface Repartidor {
+  id: string;
+  nombre: string;
+  telefono: string;
+  activo: boolean;
+  /** Activo y sin otro pedido en camino. */
+  disponible: boolean;
+  pedidoEnCamino: string | null;
+}
+
+export interface Abono {
+  id: string;
+  clienteId: string;
+  clienteNombre: string;
+  sucursalId: string;
+  monto: number;
+  metodoPago: 'Efectivo' | 'Transferencia';
+  nota: string;
+  fechaUtc: string;
+}
+
+export interface NuevoPedidoDomicilio {
+  sucursalId: string;
+  clienteNombre: string;
+  clienteTelefono: string;
+  nota: string;
+  formaPago: 'EnTienda' | 'Transferencia';
+  items: { productoId: string; cantidad: number }[];
+  tipoEntrega: 'Delivery';
+  direccionEntrega: string;
+  referenciaEntrega: string;
 }
 
 export type EstadoChat = 'Bot' | 'EsperandoRepresentante' | 'ConRepresentante' | 'Cerrada';
@@ -240,8 +281,21 @@ export interface Negocio {
   telefono: string;
   whatsApp: string;
   email: string;
+  /** Texto corto; el servidor lo arma a partir de horarioSemanal. */
   horario: string;
+  horarioSemanal: HorarioDia[];
+  estadoTienda: EstadoTienda;
   instagram: string;
   facebook: string;
   tikTok: string;
+}
+
+/** auto = abre y cierra según el horario; abierto/cerrado = forzado con el botón del admin. */
+export type EstadoTienda = 'auto' | 'abierto' | 'cerrado';
+
+export interface HorarioDia {
+  dia: number; // 0 = domingo … 6 = sábado
+  abierto: boolean;
+  abre: string; // "HH:mm"
+  cierra: string;
 }

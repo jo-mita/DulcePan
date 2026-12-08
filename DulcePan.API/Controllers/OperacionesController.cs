@@ -16,15 +16,14 @@ public class OperacionesController(IDulcePanDbContext db) : ControllerBase
     [HttpGet("inventario")]
     public async Task<IActionResult> GetInventarioConsolidado()
     {
-        // Se ordena y limita en SQL (máx. 50 registros); luego se proyecta en memoria
-        // porque PrecioFinal (precio con descuento) se calcula en C#, no en SQL.
-        const int limiteRegistros = 50;
+        // Se ordena en SQL y luego se proyecta en memoria porque PrecioFinal (precio con descuento)
+        // se calcula en C#, no en SQL. Sin límite: la pantalla de inventario necesita todos los
+        // productos de las 3 sucursales (82 productos x 3 = 246 filas).
         var filas = await db.InventariosSucursal
             .Include(i => i.Sucursal)
             .Include(i => i.Producto)
             .OrderBy(i => i.Producto!.Nombre)
             .ThenBy(i => i.Sucursal!.Nombre)
-            .Take(limiteRegistros)
             .ToListAsync();
 
         var data = filas
@@ -190,6 +189,7 @@ public class OperacionesController(IDulcePanDbContext db) : ControllerBase
                 Tarjeta = vSuc.Where(v => v.MetodoPago == "Tarjeta").Sum(v => v.Total),
                 ApplePay = vSuc.Where(v => v.MetodoPago == "ApplePay").Sum(v => v.Total),
                 Credito = vSuc.Where(v => v.MetodoPago == "Credito").Sum(v => v.Total),
+                Transferencia = vSuc.Where(v => v.MetodoPago == "Transferencia").Sum(v => v.Total),
                 Online = vSuc.Where(v => v.MetodoPago == "Online").Sum(v => v.Total),
                 Total = vSuc.Sum(v => v.Total)
             };
@@ -205,6 +205,7 @@ public class OperacionesController(IDulcePanDbContext db) : ControllerBase
                 totalTarjeta = ventasHoy.Where(v => v.MetodoPago == "Tarjeta").Sum(v => v.Total),
                 totalApplePay = ventasHoy.Where(v => v.MetodoPago == "ApplePay").Sum(v => v.Total),
                 totalCredito = ventasHoy.Where(v => v.MetodoPago == "Credito").Sum(v => v.Total),
+                totalTransferencia = ventasHoy.Where(v => v.MetodoPago == "Transferencia").Sum(v => v.Total),
                 totalOnline = ventasHoy.Where(v => v.MetodoPago == "Online").Sum(v => v.Total),
                 cantidadFacturas = ventasHoy.Count
             },
@@ -213,11 +214,37 @@ public class OperacionesController(IDulcePanDbContext db) : ControllerBase
     }
 
     // 4. ABONOS / PAGOS A CUENTAS POR COBRAR (HU 4 y Req 3)
+    /// <summary>Historial de abonos (RF-14): fecha, cliente, monto, método y nota. Por sucursal si se indica.</summary>
+    [HttpGet("clientes/abonos")]
+    public async Task<IActionResult> GetAbonos([FromQuery] Guid? sucursalId, [FromQuery] Guid? clienteId)
+    {
+        var q = db.PagosClientes.Include(p => p.Cliente).AsQueryable();
+        if (sucursalId.HasValue) q = q.Where(p => p.SucursalId == sucursalId.Value);
+        if (clienteId.HasValue) q = q.Where(p => p.ClienteId == clienteId.Value);
+        var abonos = await q.OrderByDescending(p => p.FechaUtc).Take(100).ToListAsync();
+        return Ok(abonos.Select(p => new
+        {
+            p.Id,
+            p.ClienteId,
+            ClienteNombre = p.Cliente?.Nombre ?? "",
+            p.SucursalId,
+            p.Monto,
+            p.MetodoPago,
+            p.Nota,
+            FechaUtc = DateTime.SpecifyKind(p.FechaUtc, DateTimeKind.Utc)
+        }));
+    }
+
     [HttpPost("clientes/abonar")]
     public async Task<IActionResult> RegistrarAbono([FromBody] RegistrarAbonoRequest req)
     {
         if (req.Monto <= 0)
             return BadRequest(new { error = "El monto del abono debe ser mayor a 0." });
+        var metodo = string.IsNullOrWhiteSpace(req.MetodoPago) ? "Efectivo" : req.MetodoPago.Trim();
+        if (metodo is not ("Efectivo" or "Transferencia"))
+            return BadRequest(new { error = "El abono se paga en Efectivo o por Transferencia." });
+        var nota = (req.Nota ?? string.Empty).Trim();
+        if (nota.Length > 200) nota = nota[..200];
 
         var cliente = await db.Clientes.FindAsync(req.ClienteId);
         if (cliente == null)
@@ -233,8 +260,8 @@ public class OperacionesController(IDulcePanDbContext db) : ControllerBase
             ClienteId = cliente.Id,
             SucursalId = req.SucursalId,
             Monto = req.Monto,
-            MetodoPago = req.MetodoPago,
-            Nota = req.Nota
+            MetodoPago = metodo,
+            Nota = nota
         });
 
         await db.SaveChangesAsync();

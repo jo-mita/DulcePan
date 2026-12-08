@@ -22,6 +22,14 @@ public class Pedido
     public string ReferenciaEntrega { get; set; } = string.Empty; // Ej: "casa azul, frente al colmado"
     public decimal CostoEnvio { get; set; }                        // Ya incluido en Total
 
+    // Delivery: quién lo lleva y cuándo se entregó
+    public Guid? RepartidorId { get; set; }
+    public string? RepartidorNombre { get; set; }
+    public DateTime? EntregadoUtc { get; set; }
+
+    /// <summary>Web = lo hizo el cliente en la tienda; POS = lo tomó el personal (por teléfono o WhatsApp).</summary>
+    public string Origen { get; set; } = OrigenesPedido.Web;
+
     public string FormaPago { get; set; } = FormasPagoPedido.EnTienda;   // EnLinea | EnTienda
     public string EstadoPago { get; set; } = EstadosPagoPedido.Pendiente; // Pendiente | Pagado | Rechazado
     public string? ReferenciaPago { get; set; }                           // Referencia que devuelve la pasarela
@@ -59,7 +67,14 @@ public static class TiposEntrega
 public static class FormasPagoPedido
 {
     public const string EnLinea = "EnLinea";
-    public const string EnTienda = "EnTienda";
+    public const string EnTienda = "EnTienda";          // Al retirar o contra entrega (efectivo o tarjeta)
+    public const string Transferencia = "Transferencia"; // Transferencia bancaria; se confirma al entregar
+}
+
+public static class OrigenesPedido
+{
+    public const string Web = "Web";
+    public const string Pos = "POS";
 }
 
 public static class EstadosPagoPedido

@@ -27,8 +27,10 @@ public partial class ConfiguracionService(IDulcePanDbContext db, NegocioOptions 
 
     public async Task<NegocioOptions> ObtenerNegocioAsync()
     {
-        var guardado = await LeerAsync<NegocioOptions>(ClaveNegocio);
-        return guardado ?? Copiar(negocioPorDefecto);
+        var n = await LeerAsync<NegocioOptions>(ClaveNegocio) ?? Copiar(negocioPorDefecto);
+        if (n.HorarioSemanal is null || n.HorarioSemanal.Count != 7) n.HorarioSemanal = HorarioDia.PorDefecto();
+        if (!EstadosTienda.Todos.Contains(n.EstadoTienda)) n.EstadoTienda = EstadosTienda.Auto;
+        return n;
     }
 
     public async Task<NegocioOptions> GuardarNegocioAsync(NegocioOptions n)
@@ -41,11 +43,14 @@ public partial class ConfiguracionService(IDulcePanDbContext db, NegocioOptions 
             Telefono = Texto(n.Telefono, 30, "el teléfono"),
             WhatsApp = new string(Texto(n.WhatsApp, 20, "el WhatsApp").Where(char.IsDigit).ToArray()),
             Email = Texto(n.Email, 80, "el correo"),
-            Horario = Texto(n.Horario, 200, "el horario"),
+            HorarioSemanal = ValidarHorario(n.HorarioSemanal),
+            EstadoTienda = EstadosTienda.Todos.Contains(n.EstadoTienda) ? n.EstadoTienda
+                : throw new InvalidOperationException("El estado de la tienda no es válido."),
             Instagram = Enlace(n.Instagram, "Instagram"),
             Facebook = Enlace(n.Facebook, "Facebook"),
             TikTok = Enlace(n.TikTok, "TikTok")
         };
+        limpio.Horario = DescribirHorario(limpio.HorarioSemanal);
         if (limpio.Email.Length > 0 && !limpio.Email.Contains('@'))
             throw new InvalidOperationException("El correo no es válido.");
 
@@ -132,8 +137,77 @@ public partial class ConfiguracionService(IDulcePanDbContext db, NegocioOptions 
     {
         Nombre = n.Nombre, Eslogan = n.Eslogan, Descripcion = n.Descripcion, Telefono = n.Telefono,
         WhatsApp = n.WhatsApp, Email = n.Email, Horario = n.Horario,
+        HorarioSemanal = n.HorarioSemanal.Select(d => new HorarioDia { Dia = d.Dia, Abierto = d.Abierto, Abre = d.Abre, Cierra = d.Cierra }).ToList(),
+        EstadoTienda = n.EstadoTienda,
         Instagram = n.Instagram, Facebook = n.Facebook, TikTok = n.TikTok
     };
+
+    // ---------------- Horario ----------------
+
+    public static readonly string[] NombresDias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    private static readonly TimeSpan OffsetRd = TimeSpan.FromHours(-4); // República Dominicana no cambia la hora
+
+    private static List<HorarioDia> ValidarHorario(List<HorarioDia>? dias)
+    {
+        if (dias is null || dias.Count != 7 || dias.Select(d => d.Dia).Distinct().Count() != 7 || dias.Any(d => d.Dia is < 0 or > 6))
+            throw new InvalidOperationException("El horario debe tener los 7 días de la semana.");
+        var limpio = new List<HorarioDia>();
+        foreach (var d in dias.OrderBy(d => d.Dia))
+        {
+            if (d.Abierto)
+            {
+                if (!TimeOnly.TryParseExact(d.Abre, "HH:mm", out var abre) || !TimeOnly.TryParseExact(d.Cierra, "HH:mm", out var cierra))
+                    throw new InvalidOperationException($"Revisa las horas del {NombresDias[d.Dia].ToLowerInvariant()}.");
+                if (cierra <= abre)
+                    throw new InvalidOperationException($"El {NombresDias[d.Dia].ToLowerInvariant()} la hora de cierre debe ser después de la de apertura.");
+            }
+            limpio.Add(new HorarioDia { Dia = d.Dia, Abierto = d.Abierto, Abre = d.Abre, Cierra = d.Cierra });
+        }
+        return limpio;
+    }
+
+    /// <summary>¿Está abierta ahora? Respeta el botón del admin; en "auto" usa el horario del día (hora de RD).</summary>
+    public static bool EstaAbierta(NegocioOptions n, DateTime utcAhora)
+    {
+        if (n.EstadoTienda == EstadosTienda.Abierto) return true;
+        if (n.EstadoTienda == EstadosTienda.Cerrado) return false;
+        var local = utcAhora.Add(OffsetRd);
+        var hoy = n.HorarioSemanal.FirstOrDefault(d => d.Dia == (int)local.DayOfWeek);
+        if (hoy is null || !hoy.Abierto) return false;
+        if (!TimeOnly.TryParseExact(hoy.Abre, "HH:mm", out var abre) || !TimeOnly.TryParseExact(hoy.Cierra, "HH:mm", out var cierra)) return false;
+        var ahora = TimeOnly.FromDateTime(local);
+        return ahora >= abre && ahora < cierra;
+    }
+
+    public static int DiaDeHoy(DateTime utcAhora) => (int)utcAhora.Add(OffsetRd).DayOfWeek;
+
+    /// <summary>"Lunes a sábado: 6:00 a.m. a 9:00 p.m. · Domingo: 7:00 a.m. a 1:00 p.m." (para el chat y textos cortos).</summary>
+    public static string DescribirHorario(List<HorarioDia> dias)
+    {
+        // Lunes primero, domingo al final
+        var orden = dias.OrderBy(d => d.Dia == 0 ? 7 : d.Dia).ToList();
+        string Horas(HorarioDia d) => d.Abierto ? $"{Hora12(d.Abre)} a {Hora12(d.Cierra)}" : "cerrado";
+        var partes = new List<string>();
+        var i = 0;
+        while (i < orden.Count)
+        {
+            var j = i;
+            while (j + 1 < orden.Count && Horas(orden[j + 1]) == Horas(orden[i])) j++;
+            var nombre = i == j
+                ? NombresDias[orden[i].Dia]
+                : $"{NombresDias[orden[i].Dia]} a {NombresDias[orden[j].Dia].ToLowerInvariant()}";
+            partes.Add($"{nombre}: {Horas(orden[i])}");
+            i = j + 1;
+        }
+        return string.Join(" · ", partes);
+    }
+
+    public static string Hora12(string hhmm)
+    {
+        if (!TimeOnly.TryParseExact(hhmm, "HH:mm", out var t)) return hhmm;
+        var h = t.Hour % 12 == 0 ? 12 : t.Hour % 12;
+        return $"{h}:{t.Minute:00} {(t.Hour < 12 ? "a.m." : "p.m.")}";
+    }
 
     [GeneratedRegex("^#[0-9A-Fa-f]{6}$")]
     private static partial Regex ColorHex();

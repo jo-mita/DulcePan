@@ -40,6 +40,7 @@ builder.Services.AddScoped<ConfiguracionService>();
 builder.Services.AddScoped<CatalogoTiendaService>();
 builder.Services.AddScoped<CatalogoAdminService>();
 builder.Services.AddScoped<PedidoService>();
+builder.Services.AddScoped<RepartidorService>();
 builder.Services.AddScoped<ChatService>();
 builder.Services.AddScoped<AuthService>();
 
@@ -128,6 +129,35 @@ using (var scope = app.Services.CreateScope())
     var contrasenaInicial = builder.Configuration["Seguridad:ContrasenaAdminInicial"] ?? "DulcePan2026";
     if (await auth.AsegurarAdminInicialAsync(contrasenaInicial))
         app.Logger.LogWarning("Se creó el usuario 'admin'. Entra con la contraseña inicial y cámbiala en el primer inicio de sesión.");
+
+    // ¿Se olvidó la contraseña del admin? Crea un archivo vacío llamado "restablecer-admin.txt" en la
+    // carpeta DulcePan.API y reinicia: el admin vuelve a la contraseña inicial (y debe cambiarla al entrar).
+    // Solo funciona desde la computadora donde corre el programa. El archivo se borra solo.
+    var archivoRestablecer = Path.Combine(app.Environment.ContentRootPath, "restablecer-admin.txt");
+    if (File.Exists(archivoRestablecer))
+    {
+        await auth.RestablecerAdminAsync(contrasenaInicial);
+        File.Delete(archivoRestablecer);
+        app.Logger.LogWarning("Se restableció la contraseña del usuario 'admin' a la contraseña inicial.");
+    }
+
+    // Igual para otros usuarios: "restablecer-usuarios.txt" con una línea por usuario: usuario=ContraseñaTemporal
+    var archivoUsuarios = Path.Combine(app.Environment.ContentRootPath, "restablecer-usuarios.txt");
+    if (File.Exists(archivoUsuarios))
+    {
+        foreach (var linea in File.ReadAllLines(archivoUsuarios))
+        {
+            var partes = linea.Split('=', 2, StringSplitOptions.TrimEntries);
+            if (partes.Length != 2 || partes[0].Length == 0) continue;
+            try
+            {
+                var ok = await auth.RestablecerPorNombreAsync(partes[0], partes[1]);
+                app.Logger.LogWarning(ok ? "Contraseña temporal puesta al usuario '{Usuario}'." : "No existe el usuario '{Usuario}'.", partes[0]);
+            }
+            catch (InvalidOperationException ex) { app.Logger.LogError("{Error}", ex.Message); }
+        }
+        File.Delete(archivoUsuarios);
+    }
 
     var desbloqueados = await auth.DesbloquearTodosAsync();
     if (desbloqueados > 0)

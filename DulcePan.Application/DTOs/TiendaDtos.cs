@@ -1,3 +1,5 @@
+using DulcePan.Application;
+
 namespace DulcePan.Application.DTOs;
 
 // ---------- Información pública de la tienda ----------
@@ -13,7 +15,11 @@ public record NegocioInfoDto(
     RedesSocialesDto Redes,
     PasarelaInfoDto Pasarela,
     AparienciaDto Apariencia,
-    DeliveryInfoDto Delivery);
+    DeliveryInfoDto Delivery,
+    List<HorarioDia> HorarioSemanal,
+    string EstadoTienda,
+    bool AbiertoAhora,
+    int DiaHoy);
 
 public record DeliveryInfoDto(
     bool Activo,
@@ -93,7 +99,20 @@ public record PedidoDto(
     string TipoEntrega = "Retiro",
     string DireccionEntrega = "",
     string ReferenciaEntrega = "",
-    decimal CostoEnvio = 0);
+    decimal CostoEnvio = 0,
+    Guid? RepartidorId = null,
+    string? RepartidorNombre = null,
+    DateTime? EntregadoUtc = null,
+    string Origen = "Web");
+
+public record AsignarRepartidorRequest(Guid RepartidorId);
+
+// ---------- Repartidores ----------
+
+/// <param name="Disponible">Activo y sin otro pedido en camino.</param>
+public record RepartidorDto(Guid Id, string Nombre, string Telefono, bool Activo, bool Disponible, string? PedidoEnCamino);
+
+public record GuardarRepartidorRequest(string Nombre, string? Telefono, bool Activo = true);
 
 /// <summary>
 /// Resultado del formulario de pago de prueba. El número de tarjeta NUNCA llega al servidor:

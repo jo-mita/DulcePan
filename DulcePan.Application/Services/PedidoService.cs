@@ -21,8 +21,10 @@ public class PedidoService(
 
     // ---------------- Cliente (tienda web) ----------------
 
-    public async Task<PedidoDto> CrearPedidoAsync(CrearPedidoRequest req)
+    /// <param name="origen">Web = desde la tienda; POS = pedido a domicilio que toma el personal (teléfono/WhatsApp).</param>
+    public async Task<PedidoDto> CrearPedidoAsync(CrearPedidoRequest req, string origen = OrigenesPedido.Web)
     {
+        var desdePos = origen == OrigenesPedido.Pos;
         var nombre = (req.ClienteNombre ?? string.Empty).Trim();
         var telefono = (req.ClienteTelefono ?? string.Empty).Trim();
         var digitos = new string(telefono.Where(char.IsDigit).ToArray());
@@ -31,8 +33,13 @@ public class PedidoService(
             throw new InvalidOperationException("Escribe tu nombre (entre 2 y 80 letras).");
         if (digitos.Length < 10 || digitos.Length > 15)
             throw new InvalidOperationException("Escribe un teléfono válido (por ejemplo 809-555-1234).");
-        if (req.FormaPago != FormasPagoPedido.EnLinea && req.FormaPago != FormasPagoPedido.EnTienda)
-            throw new InvalidOperationException("Elige cómo vas a pagar: en línea o en la tienda.");
+        string[] formasPago = desdePos
+            ? [FormasPagoPedido.EnTienda, FormasPagoPedido.Transferencia]   // contra entrega o transferencia
+            : [FormasPagoPedido.EnLinea, FormasPagoPedido.EnTienda, FormasPagoPedido.Transferencia];
+        if (!formasPago.Contains(req.FormaPago))
+            throw new InvalidOperationException(desdePos
+                ? "Elige cómo paga el cliente: contra entrega o por transferencia."
+                : "Elige cómo vas a pagar: en línea o en la tienda.");
         if (req.Items == null || req.Items.Count == 0)
             throw new InvalidOperationException("Tu carrito está vacío.");
 
@@ -73,7 +80,8 @@ public class PedidoService(
 
         var pedido = new Pedido
         {
-            Codigo = await GenerarCodigoUnicoAsync(),
+            Codigo = await GenerarCodigoUnicoAsync(desdePos ? "DOM-" : "WEB-"),
+            Origen = desdePos ? OrigenesPedido.Pos : OrigenesPedido.Web,
             SucursalId = sucursal.Id,
             ClienteNombre = nombre,
             ClienteTelefono = telefono,
@@ -92,7 +100,7 @@ public class PedidoService(
             if (item.Cantidad <= 0 || item.Cantidad > MaxUnidadesPorProducto)
                 throw new InvalidOperationException($"La cantidad de cada producto debe estar entre 1 y {MaxUnidadesPorProducto}.");
 
-            var producto = await db.Productos.FirstOrDefaultAsync(p => p.Id == item.ProductoId && p.Activo && p.VisibleEnTienda)
+            var producto = await db.Productos.FirstOrDefaultAsync(p => p.Id == item.ProductoId && p.Activo && (desdePos || p.VisibleEnTienda))
                 ?? throw new InvalidOperationException("Uno de los productos ya no está disponible.");
 
             var disponible = disponibles.TryGetValue(producto.Id, out var d) ? d : 0;
@@ -209,10 +217,39 @@ public class PedidoService(
             throw new InvalidOperationException("Estado no válido.");
         if (nuevoEstado == EstadosPedido.EnCamino && pedido.TipoEntrega != TiposEntrega.Delivery)
             throw new InvalidOperationException("Solo los pedidos con delivery pueden ir \"En camino\". Este se retira en la sucursal.");
+        if (nuevoEstado == EstadosPedido.EnCamino && pedido.RepartidorId is null)
+            throw new InvalidOperationException("Asigna un repartidor para enviar el pedido.");
         if (pedido.Estado is EstadosPedido.Entregado or EstadosPedido.Cancelado)
             throw new InvalidOperationException("Este pedido ya está cerrado.");
 
         pedido.Estado = nuevoEstado;
+        pedido.ActualizadoUtc = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return MapearPedido(pedido);
+    }
+
+    /// <summary>
+    /// Asigna un motorizado disponible al pedido a domicilio y lo pone "En camino" (RF-16).
+    /// Un repartidor está ocupado mientras tenga otro pedido en camino.
+    /// </summary>
+    public async Task<PedidoDto> AsignarRepartidorAsync(Guid id, Guid repartidorId)
+    {
+        var pedido = await BuscarPorIdAsync(id)
+            ?? throw new KeyNotFoundException("Pedido no encontrado.");
+        if (pedido.TipoEntrega != TiposEntrega.Delivery)
+            throw new InvalidOperationException("Este pedido se retira en la sucursal; no lleva repartidor.");
+        if (pedido.Estado is EstadosPedido.Entregado or EstadosPedido.Cancelado)
+            throw new InvalidOperationException("Este pedido ya está cerrado.");
+
+        var repartidor = await db.Repartidores.FirstOrDefaultAsync(r => r.Id == repartidorId && r.Activo)
+            ?? throw new InvalidOperationException("Ese repartidor no existe o está inactivo.");
+        var ocupado = await db.Pedidos.AnyAsync(p => p.Id != pedido.Id && p.RepartidorId == repartidor.Id && p.Estado == EstadosPedido.EnCamino);
+        if (ocupado)
+            throw new InvalidOperationException($"{repartidor.Nombre} está entregando otro pedido. Elige otro repartidor.");
+
+        pedido.RepartidorId = repartidor.Id;
+        pedido.RepartidorNombre = repartidor.Nombre;
+        pedido.Estado = EstadosPedido.EnCamino;
         pedido.ActualizadoUtc = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return MapearPedido(pedido);
@@ -239,8 +276,10 @@ public class PedidoService(
         }
         else
         {
-            if (metodoPagoEnTienda != "Efectivo" && metodoPagoEnTienda != "Tarjeta")
-                throw new InvalidOperationException("Este pedido no está pagado. Indica si el cliente paga en Efectivo o con Tarjeta.");
+            if (string.IsNullOrWhiteSpace(metodoPagoEnTienda) && pedido.FormaPago == FormasPagoPedido.Transferencia)
+                metodoPagoEnTienda = "Transferencia";
+            if (metodoPagoEnTienda is not ("Efectivo" or "Tarjeta" or "Transferencia"))
+                throw new InvalidOperationException("Este pedido no está pagado. Indica si el cliente paga en Efectivo, con Tarjeta o por Transferencia.");
             metodoVenta = metodoPagoEnTienda;
         }
 
@@ -252,14 +291,16 @@ public class PedidoService(
             cargoEnvio: pedido.CostoEnvio,
             preciosPactados: pedido.Detalles
                 .GroupBy(d => d.ProductoId)
-                .ToDictionary(g => g.Key, g => g.First().PrecioUnitario));
+                .ToDictionary(g => g.Key, g => g.First().PrecioUnitario),
+            pedidoId: pedido.Id);
 
         pedido.VentaId = venta.Id;
         pedido.NumeroFactura = venta.NumeroFactura;
         pedido.Estado = EstadosPedido.Entregado;
+        pedido.EntregadoUtc = DateTime.UtcNow;   // hora de entrega (RF-17)
         if (metodoVenta != "Online")
         {
-            pedido.FormaPago = FormasPagoPedido.EnTienda;
+            if (metodoVenta != "Transferencia") pedido.FormaPago = FormasPagoPedido.EnTienda;
             pedido.EstadoPago = EstadosPagoPedido.Pagado;
             pedido.ReferenciaPago = $"Tienda - {metodoVenta}";
         }
@@ -303,12 +344,12 @@ public class PedidoService(
             .Include(p => p.Detalles)
             .FirstOrDefaultAsync(p => p.Id == id);
 
-    private async Task<string> GenerarCodigoUnicoAsync()
+    private async Task<string> GenerarCodigoUnicoAsync(string prefijo = "WEB-")
     {
         const string letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin 0/O ni 1/I para que no se confundan
         for (var intento = 0; intento < 10; intento++)
         {
-            var codigo = "WEB-" + new string(Enumerable.Range(0, 6)
+            var codigo = prefijo + new string(Enumerable.Range(0, 6)
                 .Select(_ => letras[RandomNumberGenerator.GetInt32(letras.Length)])
                 .ToArray());
 
@@ -341,5 +382,9 @@ public class PedidoService(
         p.TipoEntrega,
         p.DireccionEntrega,
         p.ReferenciaEntrega,
-        p.CostoEnvio);
+        p.CostoEnvio,
+        p.RepartidorId,
+        p.RepartidorNombre,
+        p.EntregadoUtc is null ? null : DateTime.SpecifyKind(p.EntregadoUtc.Value, DateTimeKind.Utc),
+        p.Origen);
 }

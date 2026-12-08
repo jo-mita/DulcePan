@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { EstadoTienda, HorarioSemana } from './components/Horario';
 import { almacen, rd, tiendaApi, urlImagen } from './api';
 import { Carrito } from './components/Carrito';
 import { ChatWidget } from './components/ChatWidget';
@@ -7,7 +8,9 @@ import { Pasarela } from './components/Pasarela';
 import { aplicarApariencia } from './paletas';
 import { AccionCarrito, Categoria, ItemCarrito, NegocioInfo, Pedido, Producto, Sucursal } from './types';
 
-const PORTADA_POR_DEFECTO = '/fachada-dulcepan.svg';
+// La ilustración del local: el cartel de la puerta dice "Abierto" o "Cerrado" según el estado de la tienda
+const PORTADA_ABIERTO = '/fachada-dulcepan.svg';
+const PORTADA_CERRADO = '/fachada-dulcepan-cerrado.svg';
 
 export function App() {
   const [info, setInfo] = useState<NegocioInfo | null>(null);
@@ -42,6 +45,14 @@ export function App() {
       })
       .catch((e) => setErrorCarga(e.message));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Si el admin abre o cierra la tienda (o llega la hora), la portada y el cartel se actualizan solos
+  useEffect(() => {
+    const t = setInterval(() => {
+      tiendaApi.info().then(setInfo).catch(() => undefined);
+    }, 60_000);
+    return () => clearInterval(t);
+  }, []);
 
   // Productos con la disponibilidad de la sucursal elegida
   const cargarProductos = useCallback(async () => {
@@ -81,7 +92,8 @@ export function App() {
     if (categoria !== 'Todo' && !categorias.includes(categoria)) setCategoria('Todo');
   }, [categorias, categoria]);
 
-  const portada = urlImagen(info?.apariencia?.portadaImagenUrl) ?? PORTADA_POR_DEFECTO;
+  const portada =
+    urlImagen(info?.apariencia?.portadaImagenUrl) ?? (info && !info.abiertoAhora ? PORTADA_CERRADO : PORTADA_ABIERTO);
   const visibles = useMemo(
     () => productos.filter((p) => categoria === 'Todo' || p.categoria === categoria),
     [productos, categoria]
@@ -172,7 +184,7 @@ export function App() {
               <a className="btn btn-amarillo btn-grande" href="#menu">Ver el menú</a>
               <button className="btn btn-borde" onClick={() => setChatAbierto(true)}>Escríbenos</button>
             </div>
-            {info?.horario && <p className="portada-horario">{info.horario}</p>}
+            {info?.horarioSemanal?.length ? <EstadoTienda info={info} /> : null}
           </div>
 
           {etiquetasVitrina.length > 0 && (
@@ -297,7 +309,7 @@ export function App() {
               </li>
             ))}
           </ul>
-          {info?.horario && <p className="horario"><strong>Horario:</strong> {info.horario}</p>}
+          {info?.horarioSemanal?.length ? <HorarioSemana semana={info.horarioSemanal} diaHoy={info.diaHoy} /> : null}
         </section>
       </main>
 

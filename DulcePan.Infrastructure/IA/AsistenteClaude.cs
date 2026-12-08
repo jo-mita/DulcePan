@@ -212,6 +212,7 @@ public class AsistenteClaude(HttpClient http, AsistenteIAOptions opciones)
         foreach (var s in ctx.Sucursales)
             sb.AppendLine($"- {s.Nombre}: {s.Direccion}");
         if (!string.IsNullOrWhiteSpace(n.Horario)) sb.AppendLine($"Horario: {n.Horario}");
+        sb.AppendLine(n.AbiertoAhora ? "En este momento la tienda está ABIERTA." : "En este momento la tienda está CERRADA (se puede pedir para retirar cuando abra).");
         var contacto = new[] {
             string.IsNullOrWhiteSpace(n.Telefono) ? null : $"Teléfono {n.Telefono}",
             string.IsNullOrWhiteSpace(n.WhatsApp) ? null : $"WhatsApp {n.WhatsApp}",

@@ -1,5 +1,8 @@
 import {
+  Abono,
   Apariencia,
+  NuevoPedidoDomicilio,
+  Repartidor,
   CategoriaAdmin,
   Negocio,
   ProductoAdmin,
@@ -105,7 +108,18 @@ export const dulcePanApi = {
   },
   cambiarEstadoPedido: (id: string, estado: EstadoPedido) =>
     request<PedidoOnline>(`/pedidos/${id}/estado`, { method: 'POST', body: JSON.stringify({ estado }) }),
-  facturarPedido: (id: string, metodoPagoEnTienda: 'Efectivo' | 'Tarjeta' | null) =>
+  crearPedidoDomicilio: (d: NuevoPedidoDomicilio) =>
+    request<PedidoOnline>('/pedidos', { method: 'POST', body: JSON.stringify(d) }),
+  asignarRepartidor: (pedidoId: string, repartidorId: string) =>
+    request<PedidoOnline>(`/pedidos/${pedidoId}/asignar-repartidor`, { method: 'POST', body: JSON.stringify({ repartidorId }) }),
+  getRepartidores: () => request<Repartidor[]>('/repartidores'),
+  crearRepartidor: (d: { nombre: string; telefono: string; activo: boolean }) =>
+    request<Repartidor>('/repartidores', { method: 'POST', body: JSON.stringify(d) }),
+  actualizarRepartidor: (id: string, d: { nombre: string; telefono: string; activo: boolean }) =>
+    request<Repartidor>(`/repartidores/${id}`, { method: 'PUT', body: JSON.stringify(d) }),
+  getAbonos: (sucursalId?: string) =>
+    request<Abono[]>(`/clientes/abonos${sucursalId ? `?sucursalId=${encodeURIComponent(sucursalId)}` : ''}`),
+  facturarPedido: (id: string, metodoPagoEnTienda: 'Efectivo' | 'Tarjeta' | 'Transferencia' | null) =>
     request<{ mensaje: string; numeroFactura: string; total: number }>(`/pedidos/${id}/facturar`, {
       method: 'POST',
       body: JSON.stringify({ metodoPagoEnTienda }),

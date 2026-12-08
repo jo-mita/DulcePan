@@ -144,7 +144,8 @@ public partial class AsistenteReglas : IAsistenteVirtual
         foreach (var s in ctx.Sucursales)
             sb.Append("• ").Append(s.Nombre).Append(": ").Append(s.Direccion).Append('\n');
         if (!string.IsNullOrWhiteSpace(ctx.Negocio.Horario))
-            sb.Append("Horario: ").Append(ctx.Negocio.Horario);
+            sb.Append("Horario: ").Append(ctx.Negocio.Horario).Append('\n');
+        sb.Append(ctx.Negocio.AbiertoAhora ? "Ahora mismo estamos abiertos. 🟢" : "Ahora mismo estamos cerrados. 🔴");
         return sb.ToString().TrimEnd();
     }
 

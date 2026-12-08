@@ -9,10 +9,39 @@ public class NegocioOptions
     public string Telefono { get; set; } = string.Empty;
     public string WhatsApp { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
+    /// <summary>Texto corto del horario. Se genera solo a partir de <see cref="HorarioSemanal"/> al guardar.</summary>
     public string Horario { get; set; } = string.Empty;
+    /// <summary>Horario de cada día de la semana (0 = domingo … 6 = sábado).</summary>
+    public List<HorarioDia> HorarioSemanal { get; set; } = HorarioDia.PorDefecto();
+    /// <summary>"auto" = abre y cierra según el horario; "abierto" o "cerrado" = forzado desde el admin.</summary>
+    public string EstadoTienda { get; set; } = EstadosTienda.Auto;
     public string Instagram { get; set; } = string.Empty;
     public string Facebook { get; set; } = string.Empty;
     public string TikTok { get; set; } = string.Empty;
+}
+
+/// <summary>Horario de un día. Las horas van en formato 24 h "HH:mm" (hora de República Dominicana).</summary>
+public class HorarioDia
+{
+    public int Dia { get; set; }              // 0 = domingo … 6 = sábado (igual que DayOfWeek)
+    public bool Abierto { get; set; } = true;
+    public string Abre { get; set; } = "06:00";
+    public string Cierra { get; set; } = "21:00";
+
+    public static List<HorarioDia> PorDefecto() =>
+    [
+        new() { Dia = 0, Abierto = true, Abre = "07:00", Cierra = "13:00" },
+        new() { Dia = 1 }, new() { Dia = 2 }, new() { Dia = 3 },
+        new() { Dia = 4 }, new() { Dia = 5 }, new() { Dia = 6 },
+    ];
+}
+
+public static class EstadosTienda
+{
+    public const string Auto = "auto";
+    public const string Abierto = "abierto";
+    public const string Cerrado = "cerrado";
+    public static readonly string[] Todos = [Auto, Abierto, Cerrado];
 }
 
 /// <summary>Configuración del asistente con IA (sección "AsistenteIA" de appsettings.json).</summary>

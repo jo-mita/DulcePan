@@ -89,6 +89,14 @@ public static class EsquemaTienda
         );
         CREATE UNIQUE INDEX IF NOT EXISTS "IX_Categorias_Nombre" ON "Categorias" ("Nombre");
 
+        CREATE TABLE IF NOT EXISTS "Repartidores" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_Repartidores" PRIMARY KEY,
+            "Nombre" TEXT NOT NULL,
+            "Telefono" TEXT NOT NULL,
+            "Activo" INTEGER NOT NULL,
+            "CreadoUtc" TEXT NOT NULL
+        );
+
         CREATE TABLE IF NOT EXISTS "Configuraciones" (
             "Clave" TEXT NOT NULL CONSTRAINT "PK_Configuraciones" PRIMARY KEY,
             "Valor" TEXT NOT NULL,
@@ -112,7 +120,12 @@ public static class EsquemaTienda
         ("Pedidos", "TipoEntrega", "TEXT NOT NULL DEFAULT 'Retiro'"),
         ("Pedidos", "DireccionEntrega", "TEXT NOT NULL DEFAULT ''"),
         ("Pedidos", "ReferenciaEntrega", "TEXT NOT NULL DEFAULT ''"),
-        ("Pedidos", "CostoEnvio", "TEXT NOT NULL DEFAULT '0'")
+        ("Pedidos", "CostoEnvio", "TEXT NOT NULL DEFAULT '0'"),
+        // Repartidor, hora de entrega y origen del pedido (web o tomado en el POS)
+        ("Pedidos", "RepartidorId", "TEXT NULL"),
+        ("Pedidos", "RepartidorNombre", "TEXT NULL"),
+        ("Pedidos", "EntregadoUtc", "TEXT NULL"),
+        ("Pedidos", "Origen", "TEXT NOT NULL DEFAULT 'Web'")
     ];
 
     public static void Asegurar(DulcePanDbContext db)

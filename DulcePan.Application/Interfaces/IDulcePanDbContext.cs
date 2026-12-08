@@ -25,6 +25,7 @@ public interface IDulcePanDbContext
     DbSet<Usuario> Usuarios { get; }
     DbSet<Categoria> Categorias { get; }
     DbSet<Configuracion> Configuraciones { get; }
+    DbSet<Repartidor> Repartidores { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

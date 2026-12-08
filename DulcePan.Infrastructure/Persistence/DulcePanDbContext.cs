@@ -27,6 +27,7 @@ public class DulcePanDbContext(DbContextOptions<DulcePanDbContext> options)
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Configuracion> Configuraciones => Set<Configuracion>();
+    public DbSet<Repartidor> Repartidores => Set<Repartidor>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
