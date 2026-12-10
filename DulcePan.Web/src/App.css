@@ -375,3 +375,19 @@ input, select {
 @media (max-width: 700px) { .form-pedido-dom { grid-template-columns: 1fr; } }
 .ancho-grid { grid-column: 1 / -1; }
 tr.fila-activa td { background: #fff7ec; }
+
+/* Buscador de productos (transferencias) */
+.buscador-producto { position: relative; }
+.buscador-producto input { width: 100%; box-sizing: border-box; }
+.buscador-producto-lista {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 20;
+  margin: -0.25rem 0 0; padding: 0.25rem 0; list-style: none;
+  max-height: 260px; overflow-y: auto;
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(59, 42, 30, 0.15);
+}
+.buscador-producto-lista li { padding: 0.5rem 0.75rem; cursor: pointer; display: flex; flex-direction: column; }
+.buscador-producto-lista li.activo, .buscador-producto-lista li[aria-selected="true"] { background: var(--seleccion); }
+.buscador-producto-nombre { font-weight: 600; }
+.buscador-producto-meta { font-size: 0.8rem; color: var(--suave); }
+.buscador-producto-lista li.buscador-producto-vacio { cursor: default; color: var(--suave); }

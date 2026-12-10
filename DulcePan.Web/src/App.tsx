@@ -1,4 +1,5 @@
 import InventarioPorSucursal from './components/InventarioPorSucursal';
+import BuscadorProducto from './components/BuscadorProducto';
 import { useCallback, useEffect, useState } from 'react';
 import { dulcePanApi, urlImagen } from './api/client';
 import { ChatClientes } from './components/ChatClientes';
@@ -236,6 +237,10 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
 
   const handleTransferir = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!transf.productoId) {
+      setMensaje({ tipo: 'err', texto: 'Busca y selecciona un producto de la lista.' });
+      return;
+    }
     try {
       const res = await dulcePanApi.transferirInventario({
         sucursalOrigenId: transf.origenId,
@@ -644,10 +649,16 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
                 </select>
 
                 <label>Producto:</label>
-                <select value={transf.productoId} onChange={(e) => setTransf({ ...transf, productoId: e.target.value })} required>
-                  <option value="">Seleccionar producto...</option>
-                  {productos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-                </select>
+                <BuscadorProducto
+                  productos={productos}
+                  value={transf.productoId}
+                  onChange={(productoId) => setTransf({ ...transf, productoId })}
+                  stockPorProducto={
+                    transf.origenId
+                      ? new Map(inventario.filter((i) => i.sucursalId === transf.origenId).map((i) => [i.productoId, i.stock]))
+                      : undefined
+                  }
+                />
 
                 <label>Cantidad:</label>
                 <input
