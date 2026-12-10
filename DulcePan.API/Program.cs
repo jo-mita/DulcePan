@@ -130,6 +130,12 @@ using (var scope = app.Services.CreateScope())
     if (await auth.AsegurarAdminInicialAsync(contrasenaInicial))
         app.Logger.LogWarning("Se creó el usuario 'admin'. Entra con la contraseña inicial y cámbiala en el primer inicio de sesión.");
 
+    // Usuarios del equipo (osuriel, lmota, jfeliz, jmarte) con su contraseña temporal: se crean una sola vez en cada
+    // computadora y cada quien la cambia al entrar. Ver DulcePan.Application/Seguridad/UsuariosEquipo.cs
+    var equipo = await auth.CrearUsuariosEquipoAsync();
+    if (equipo > 0)
+        app.Logger.LogWarning("Se crearon {Cantidad} usuario(s) del equipo con contraseña temporal.", equipo);
+
     // ¿Se olvidó la contraseña del admin? Crea un archivo vacío llamado "restablecer-admin.txt" en la
     // carpeta DulcePan.API y reinicia: el admin vuelve a la contraseña inicial (y debe cambiarla al entrar).
     // Solo funciona desde la computadora donde corre el programa. El archivo se borra solo.

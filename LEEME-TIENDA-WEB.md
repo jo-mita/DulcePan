@@ -26,6 +26,11 @@ Cada usuario nuevo entra con una contraseña temporal y la cambia al primer inic
 Si alguien la olvida, un administrador la restablece desde la misma pantalla.
 Si el que olvidó la contraseña es el propio `admin`: crea un archivo vacío llamado `restablecer-admin.txt` dentro de `DulcePan.API` y reinicia el programa. El admin vuelve a la contraseña inicial (`DulcePan2026`) y debe cambiarla al entrar.
 
+**Usuarios del equipo:** en cualquier computadora donde se abra DulcePan se crean solos `osuriel` (Osias Suriel, Admin),
+`lmota` (Lissenny Mota, Admin), `jfeliz` (Jeramell Feliz, Admin) y `jmarte` (Josias Marte, Cajero).
+Cada uno entra con la contraseña temporal que le pasó Jeremyh por privado (no está en GitHub) y el sistema le pide cambiarla.
+Ojo: cada computadora tiene su propia base de datos, así que la contraseña nueva solo vale en la PC donde se cambió.
+
 Seguridad: la sesión vive en una cookie que el navegador no deja leer a JavaScript, dura 12 h de uso,
 y se cierra sola si el administrador desactiva al usuario o le cambia la contraseña.
 Tras 8 intentos fallidos, el usuario queda bloqueado 10 minutos (reiniciar el programa lo desbloquea). Las contraseñas se guardan cifradas (PBKDF2).

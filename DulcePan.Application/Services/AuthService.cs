@@ -101,6 +101,34 @@ public class AuthService(IDulcePanDbContext db)
     }
 
     /// <summary>
+    /// Crea los usuarios del equipo (<see cref="UsuariosEquipo"/>) con su contraseña temporal, que deben cambiar
+    /// al entrar. Una sola vez por base de datos; los que ya existen no se tocan. Devuelve cuántos creó.
+    /// </summary>
+    public async Task<int> CrearUsuariosEquipoAsync()
+    {
+        if (await db.Configuraciones.AnyAsync(c => c.Clave == UsuariosEquipo.ClaveConfiguracion)) return 0;
+
+        var creados = 0;
+        foreach (var (nombreCompleto, nombreUsuario, rol, hash) in UsuariosEquipo.Lista)
+        {
+            if (await db.Usuarios.AnyAsync(u => u.NombreUsuario == nombreUsuario)) continue;
+            db.Usuarios.Add(new Usuario
+            {
+                NombreCompleto = nombreCompleto,
+                NombreUsuario = nombreUsuario,
+                Rol = rol,
+                ContrasenaHash = hash,
+                DebeCambiarContrasena = true
+            });
+            creados++;
+        }
+
+        db.Configuraciones.Add(new Configuracion { Clave = UsuariosEquipo.ClaveConfiguracion, Valor = $"{{\"creados\":{creados}}}" });
+        await db.SaveChangesAsync();
+        return creados;
+    }
+
+    /// <summary>
     /// Recuperación: deja al usuario 'admin' con una contraseña temporal (que debe cambiar al entrar),
     /// activo, desbloqueado y con sus sesiones anteriores cerradas. Si no existe, lo crea.
     /// </summary>
