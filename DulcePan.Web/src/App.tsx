@@ -92,6 +92,12 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
   useEffect(() => borrador.guardar('cajaEfectivoContado', efectivoContado), [efectivoContado]);
   useEffect(() => borrador.guardar('invTransf', transf), [transf]);
   useEffect(() => borrador.guardar('clienteAbono', abono), [abono]);
+
+  useEffect(() => {
+    if (!mensaje || mensaje.tipo !== 'ok') return;
+    const t = setTimeout(() => setMensaje(null), 10_000);
+    return () => clearTimeout(t);
+  }, [mensaje]);
   const [abonos, setAbonos] = useState<Abono[]>([]);
   // Historial de abonos de la sucursal elegida (RF-14 / RF-01)
   useEffect(() => {
