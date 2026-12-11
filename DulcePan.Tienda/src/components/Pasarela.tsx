@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { rd, tiendaApi } from '../api';
+import { useEffect, useState } from 'react';
+import { borrador, rd, tiendaApi } from '../api';
 import { Pedido } from '../types';
 
 interface Props {
@@ -55,14 +55,19 @@ function formatearNumero(digitos: string, marca: Marca) {
 }
 
 export function Pasarela({ pedido, esPrueba, onTerminar, onCancelar }: Props) {
-  const [titular, setTitular] = useState(pedido.clienteNombre);
-  const [numero, setNumero] = useState(''); // solo dígitos
+  const claveTitular = `pagoTitular:${pedido.codigo}`;
+  const [titular, setTitular] = useState(() => borrador.leer(claveTitular, pedido.clienteNombre));
+  const [numero, setNumero] = useState(''); // solo dígitos (no se guarda por seguridad)
   const [vence, setVence] = useState('');
   const [cvv, setCvv] = useState('');
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [procesando, setProcesando] = useState(false);
   const [rechazo, setRechazo] = useState<string | null>(null);
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
+
+  useEffect(() => {
+    borrador.guardar(claveTitular, titular);
+  }, [claveTitular, titular]);
 
   const marca = detectarMarca(numero);
   const largoMax = marca === 'Amex' ? 15 : 16;
@@ -97,6 +102,7 @@ export function Pasarela({ pedido, esPrueba, onTerminar, onCancelar }: Props) {
       const aprobar = !TARJETAS_RECHAZADAS.includes(numero);
       const r = await tiendaApi.pagoSimulado(pedido.codigo, aprobar, marca ?? undefined, numero.slice(-4));
       if (r.aprobado) {
+        borrador.borrar(claveTitular);
         setNumero('');
         setCvv('');
         onTerminar(r.pedido);
@@ -113,6 +119,7 @@ export function Pasarela({ pedido, esPrueba, onTerminar, onCancelar }: Props) {
   const pagarAlRetirar = async () => {
     setProcesando(true);
     try {
+      borrador.borrar(claveTitular);
       onTerminar(await tiendaApi.pagarEnTienda(pedido.codigo));
     } catch (err: any) {
       setErrorGeneral(err.message);
@@ -126,6 +133,7 @@ export function Pasarela({ pedido, esPrueba, onTerminar, onCancelar }: Props) {
     setProcesando(true);
     try {
       const cancelado = await tiendaApi.cancelarPago(pedido.codigo);
+      borrador.borrar(claveTitular);
       setNumero('');
       setCvv('');
       onCancelar(cancelado);

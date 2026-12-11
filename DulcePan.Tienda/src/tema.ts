@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
+import { borrarCookie, guardarCookie, leerConsentimientoCookies, leerCookie } from './cookies';
 
 export type Tema = 'claro' | 'oscuro';
 
 /** Misma clave y formato que el helper `almacen` de api.ts (prefijo `dulcepan:` + JSON). */
 const CLAVE = 'dulcepan:tema';
+const COOKIE_TEMA = 'dulcepan_tema';
+const DIAS_365 = 60 * 60 * 24 * 365;
 /** Color de la barra del navegador (<meta name="theme-color">) en cada tema. */
 const COLOR_BARRA: Record<Tema, string> = { claro: '#0E6E74', oscuro: '#17120f' };
 
@@ -13,7 +16,8 @@ const preferidoPorSistema = (): Tema =>
 /** Tema que eligió el cliente, o null si todavía no eligió (entonces se sigue al sistema). */
 export function temaGuardado(): Tema | null {
   try {
-    const v = localStorage.getItem(CLAVE);
+    const cookie = leerCookie(COOKIE_TEMA);
+    const v = cookie ?? localStorage.getItem(CLAVE);
     const t = v ? (JSON.parse(v) as unknown) : null;
     return t === 'oscuro' || t === 'claro' ? t : null;
   } catch {
@@ -53,7 +57,15 @@ export function useTema() {
     setTema((actual) => {
       const nuevo: Tema = actual === 'oscuro' ? 'claro' : 'oscuro';
       try {
-        localStorage.setItem(CLAVE, JSON.stringify(nuevo));
+        const json = JSON.stringify(nuevo);
+        const consentimiento = leerConsentimientoCookies();
+        if (consentimiento === 'necesarias') {
+          borrarCookie(COOKIE_TEMA);
+          localStorage.removeItem(CLAVE);
+        } else {
+          localStorage.setItem(CLAVE, json);
+          if (consentimiento === 'todas') guardarCookie(COOKIE_TEMA, json, DIAS_365);
+        }
       } catch {
         /* navegador sin almacenamiento: el tema vale solo para esta visita */
       }

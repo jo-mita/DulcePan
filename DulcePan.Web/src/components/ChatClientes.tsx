@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { dulcePanApi } from '../api/client';
+import { borrador } from '../lib/borrador';
 import { ChatEstado, ConversacionResumen, EstadoChat } from '../types/dulcepan';
 
 interface Props {
@@ -22,11 +23,23 @@ function hora(fechaUtc: string) {
 }
 
 export function ChatClientes({ conversaciones, representanteNombre, setRepresentanteNombre, onCambio, setMensaje }: Props) {
-  const [seleccionada, setSeleccionada] = useState<string | null>(null);
+  const [seleccionada, setSeleccionada] = useState<string | null>(() => borrador.leer<string | null>('chatSeleccionada', null));
   const [detalle, setDetalle] = useState<ChatEstado | null>(null);
-  const [texto, setTexto] = useState('');
+  const [texto, setTexto] = useState(() => {
+    const sel = borrador.leer<string | null>('chatSeleccionada', null);
+    return sel ? borrador.leer(`chatResp:${sel}`, '') : '';
+  });
   const [enviando, setEnviando] = useState(false);
   const finRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    borrador.guardar('chatSeleccionada', seleccionada);
+    setTexto(seleccionada ? borrador.leer(`chatResp:${seleccionada}`, '') : '');
+  }, [seleccionada]);
+
+  useEffect(() => {
+    if (seleccionada) borrador.guardar(`chatResp:${seleccionada}`, texto);
+  }, [seleccionada, texto]);
 
   // Seleccionar automáticamente la primera que espera representante o limpiar si expiró
   useEffect(() => {
@@ -81,6 +94,7 @@ export function ChatClientes({ conversaciones, representanteNombre, setRepresent
     if (!seleccionada || !texto.trim()) return;
     const t = texto;
     setTexto('');
+    borrador.borrar(`chatResp:${seleccionada}`);
     await accion(() => dulcePanApi.responderChat(seleccionada, representanteNombre, t));
   };
 

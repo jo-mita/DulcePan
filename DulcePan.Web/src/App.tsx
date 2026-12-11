@@ -8,6 +8,7 @@ import { HistorialVentas } from './components/HistorialVentas';
 import { DatosTarjeta, PagoModal } from './components/PagoModal';
 import { PedidosOnline } from './components/PedidosOnline';
 import { AdminPanel } from './components/admin/AdminPanel';
+import { borrador } from './lib/borrador';
 import { normalizarTexto } from './lib/texto';
 import {
   Abono,
@@ -43,9 +44,13 @@ interface AppProps {
 
 export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
   const esAdmin = usuario.rol === 'Admin';
-  const [tab, setTab] = useState<'pos' | 'caja' | 'reportes' | 'inventario' | 'clientes' | 'pedidos' | 'chat' | 'historial' | 'admin'>('pos');
+  const [tab, setTab] = useState<'pos' | 'caja' | 'reportes' | 'inventario' | 'clientes' | 'pedidos' | 'chat' | 'historial' | 'admin'>(() => {
+    const guardada = borrador.leer<string>('tab', 'pos');
+    if (!esAdmin && (guardada === 'admin' || guardada === 'historial')) return 'pos';
+    return guardada as 'pos';
+  });
   const [sucursales, setSucursales] = useState<Sucursal[]>([]);
-  const [sucursalActual, setSucursalActual] = useState<string>('');
+  const [sucursalActual, setSucursalActual] = useState<string>(() => borrador.leer('sucursalActual', ''));
   const [productos, setProductos] = useState<Producto[]>([]);
   const [inventario, setInventario] = useState<InventarioItem[]>([]);
   const [turnosCaja, setTurnosCaja] = useState<TurnoCaja[]>([]);
@@ -55,26 +60,38 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
   const [pendientesSync, setPendientesSync] = useState<number>(0);
 
   // Punto de Venta
-  const [carrito, setCarrito] = useState<CartItem[]>([]);
-  const [clienteId, setClienteId] = useState<string>('');
-  const [metodoPago, setMetodoPago] = useState<MetodoPagoPos>('Efectivo');
-  const [pagoAbierto, setPagoAbierto] = useState(false);
+  const [carrito, setCarrito] = useState<CartItem[]>(() => borrador.leer('posCarrito', []));
+  const [clienteId, setClienteId] = useState<string>(() => borrador.leer('posClienteId', ''));
+  const [metodoPago, setMetodoPago] = useState<MetodoPagoPos>(() => borrador.leer('posMetodoPago', 'Efectivo'));
+  const [pagoAbierto, setPagoAbierto] = useState(() => borrador.leer('posPagoAbierto', false) && borrador.leer<CartItem[]>('posCarrito', []).length > 0);
   const [cobrando, setCobrando] = useState(false);
   const [busquedaPos, setBusquedaPos] = useState('');
   const [categoriaPos, setCategoriaPos] = useState('');
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'err'; texto: string } | null>(null);
 
   // Caja
-  const [cajeroNombre, setCajeroNombre] = useState(usuario.nombreCompleto);
-  const [montoInicial, setMontoInicial] = useState<number>(2000);
-  const [efectivoContado, setEfectivoContado] = useState<number>(0);
+  const [cajeroNombre, setCajeroNombre] = useState(() => borrador.leer('cajaCajero', usuario.nombreCompleto));
+  const [montoInicial, setMontoInicial] = useState<number>(() => borrador.leer('cajaMontoInicial', 2000));
+  const [efectivoContado, setEfectivoContado] = useState<number>(() => borrador.leer('cajaEfectivoContado', 0));
 
   // Inventario y Transferencias
   const [nuevoProd, setNuevoProd] = useState({ codigo: '', nombre: '', categoria: 'Panadería', precio: 0, stockActual: 0 });
-  const [transf, setTransf] = useState({ origenId: '', destinoId: '', productoId: '', cantidad: 1 });
+  const [transf, setTransf] = useState(() => borrador.leer('invTransf', { origenId: '', destinoId: '', productoId: '', cantidad: 1 }));
 
   // Abonos Clientes
-  const [abono, setAbono] = useState({ clienteId: '', monto: 0, metodoPago: 'Efectivo', nota: 'Abono a cuenta' });
+  const [abono, setAbono] = useState(() => borrador.leer('clienteAbono', { clienteId: '', monto: 0, metodoPago: 'Efectivo', nota: 'Abono a cuenta' }));
+
+  useEffect(() => borrador.guardar('tab', tab), [tab]);
+  useEffect(() => { if (sucursalActual) borrador.guardar('sucursalActual', sucursalActual); }, [sucursalActual]);
+  useEffect(() => borrador.guardar('posCarrito', carrito), [carrito]);
+  useEffect(() => borrador.guardar('posClienteId', clienteId), [clienteId]);
+  useEffect(() => borrador.guardar('posMetodoPago', metodoPago), [metodoPago]);
+  useEffect(() => borrador.guardar('posPagoAbierto', pagoAbierto), [pagoAbierto]);
+  useEffect(() => borrador.guardar('cajaCajero', cajeroNombre), [cajeroNombre]);
+  useEffect(() => borrador.guardar('cajaMontoInicial', montoInicial), [montoInicial]);
+  useEffect(() => borrador.guardar('cajaEfectivoContado', efectivoContado), [efectivoContado]);
+  useEffect(() => borrador.guardar('invTransf', transf), [transf]);
+  useEffect(() => borrador.guardar('clienteAbono', abono), [abono]);
   const [abonos, setAbonos] = useState<Abono[]>([]);
   // Historial de abonos de la sucursal elegida (RF-14 / RF-01)
   useEffect(() => {
@@ -193,6 +210,7 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
       });
       setCarrito([]);
       setPagoAbierto(false);
+      borrador.borrar('pagoModalTitular');
       const metodo = res.metodoPago === 'Tarjeta' && res.ultimosDigitos ? `Tarjeta •••• ${res.ultimosDigitos}` : res.metodoPago === 'ApplePay' ? 'Apple Pay' : res.metodoPago;
       setMensaje({
         tipo: 'ok',
@@ -231,6 +249,7 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
   const handleCerrarCaja = async (turnoId: string) => {
     try {
       const res = await dulcePanApi.cerrarCaja({ turnoCajaId: turnoId, efectivoContado });
+      setEfectivoContado(0);
       setMensaje({ tipo: 'ok', texto: res.mensaje });
       await cargarTodo();
     } catch (err: any) {
@@ -251,6 +270,7 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
         productoId: transf.productoId,
         cantidad: transf.cantidad,
       });
+      setTransf((t) => ({ ...t, productoId: '', cantidad: 1 }));
       setMensaje({ tipo: 'ok', texto: res.mensaje });
       await cargarTodo();
     } catch (err: any) {

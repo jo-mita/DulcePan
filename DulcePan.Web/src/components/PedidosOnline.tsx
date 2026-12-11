@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { dulcePanApi } from '../api/client';
+import { borrador } from '../lib/borrador';
 import { EstadoPedido, InventarioItem, PedidoOnline, Repartidor, Sucursal, TurnoCaja } from '../types/dulcepan';
 import { NuevoPedidoDomicilio } from './NuevoPedidoDomicilio';
 
@@ -71,7 +72,11 @@ export function PedidosOnline({
   const [metodo, setMetodo] = useState<Record<string, MetodoCobro>>({});
   const [repartidores, setRepartidores] = useState<Repartidor[]>([]);
   const [elegido, setElegido] = useState<Record<string, string>>({});
-  const [nuevoAbierto, setNuevoAbierto] = useState(false);
+  const [nuevoAbierto, setNuevoAbierto] = useState(() => borrador.leer('nuevoPedidoDomAbierto', false));
+
+  useEffect(() => {
+    borrador.guardar('nuevoPedidoDomAbierto', nuevoAbierto);
+  }, [nuevoAbierto]);
 
   const cargarRepartidores = useCallback(() => {
     dulcePanApi.getRepartidores().then(setRepartidores).catch(() => undefined);

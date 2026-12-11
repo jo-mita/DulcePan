@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { EstadoTienda, HorarioSemana } from './components/Horario';
-import { almacen, rd, tiendaApi, urlImagen } from './api';
+import { almacen, borrador, rd, tiendaApi, urlImagen } from './api';
 import { BotonTema } from './components/BotonTema';
+import { BannerCookies } from './components/BannerCookies';
 import { Carrito } from './components/Carrito';
 import { ChatWidget } from './components/ChatWidget';
 import { EstadoPedido } from './components/EstadoPedido';
 import { Pasarela } from './components/Pasarela';
+import { ConsentimientoCookies, leerConsentimientoCookies } from './cookies';
 import { aplicarApariencia } from './paletas';
 import { normalizarTexto } from './texto';
 import { AccionCarrito, Categoria, ItemCarrito, NegocioInfo, Pedido, Producto, Sucursal } from './types';
@@ -23,13 +25,15 @@ export function App() {
   const [categoria, setCategoria] = useState<string>('Todo');
   const [busqueda, setBusqueda] = useState<string>('');
   const [carrito, setCarrito] = useState<ItemCarrito[]>(almacen.leer('carrito', []));
-  const [carritoAbierto, setCarritoAbierto] = useState(false);
-  const [chatAbierto, setChatAbierto] = useState(false);
+  const [carritoAbierto, setCarritoAbierto] = useState<boolean>(() => borrador.leer('carritoAbierto', false));
+  const [chatAbierto, setChatAbierto] = useState<boolean>(() => borrador.leer('chatAbierto', false));
   const [semillaChat, setSemillaChat] = useState<string | null>(null);
   const [pedidoPorPagar, setPedidoPorPagar] = useState<Pedido | null>(null);
   const [estadoVisible, setEstadoVisible] = useState<{ pedido: Pedido | null; nuevo: boolean } | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const [consentimientoCookies, setConsentimientoCookies] = useState<ConsentimientoCookies | null>(leerConsentimientoCookies);
+  const [bannerCookiesAbierto, setBannerCookiesAbierto] = useState<boolean>(() => leerConsentimientoCookies() === null);
 
   const setSucursalId = (id: string) => {
     setSucursalIdState(id);
@@ -47,6 +51,20 @@ export function App() {
         if (!s.some((x) => x.id === sucursalId) && s.length > 0) setSucursalId(s[0].id);
       })
       .catch((e) => setErrorCarga(e.message));
+
+    const pagoPendiente = borrador.leer<string | null>('pedidoPorPagarCodigo', null);
+    if (pagoPendiente) {
+      tiendaApi
+        .pedido(pagoPendiente)
+        .then((p) => {
+          if (p.estado === 'Nuevo' && p.formaPago === 'EnLinea' && p.estadoPago !== 'Pagado') {
+            setPedidoPorPagar(p);
+          } else {
+            borrador.borrar('pedidoPorPagarCodigo');
+          }
+        })
+        .catch(() => borrador.borrar('pedidoPorPagarCodigo'));
+    }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Si el admin abre o cierra la tienda (o llega la hora), la portada y el cartel se actualizan solos
@@ -73,6 +91,12 @@ export function App() {
   }, [cargarProductos]);
 
   useEffect(() => almacen.guardar('carrito', carrito), [carrito]);
+  useEffect(() => borrador.guardar('carritoAbierto', carritoAbierto), [carritoAbierto]);
+  useEffect(() => borrador.guardar('chatAbierto', chatAbierto), [chatAbierto]);
+  useEffect(() => {
+    if (pedidoPorPagar) borrador.guardar('pedidoPorPagarCodigo', pedidoPorPagar.codigo);
+    else borrador.borrar('pedidoPorPagarCodigo');
+  }, [pedidoPorPagar]);
 
   useEffect(() => {
     if (!aviso) return;
@@ -391,7 +415,13 @@ export function App() {
           {info?.redes.facebook && <a href={info.redes.facebook} target="_blank" rel="noreferrer">Facebook</a>}
           {info?.redes.tikTok && <a href={info.redes.tikTok} target="_blank" rel="noreferrer">TikTok</a>}
         </div>
-        <p className="pie-legal">© {new Date().getFullYear()} {info?.nombre ?? 'DulcePan'}. Nunca te pediremos los datos de tu tarjeta por chat.</p>
+        <p className="pie-legal">
+          © {new Date().getFullYear()} {info?.nombre ?? 'DulcePan'}. Nunca te pediremos los datos de tu tarjeta por chat.
+          {' · '}
+          <button type="button" className="pie-cookies-btn" onClick={() => setBannerCookiesAbierto(true)}>
+            Preferencias de cookies
+          </button>
+        </p>
       </footer>
 
       <Carrito
@@ -457,6 +487,15 @@ export function App() {
         limpiarSemilla={() => setSemillaChat(null)}
         onAcciones={recibirAccionesChat}
         nombreNegocio={info?.nombre ?? 'DulcePan'}
+      />
+
+      <BannerCookies
+        visible={bannerCookiesAbierto}
+        consentimientoActual={consentimientoCookies}
+        onCerrar={(eleccion) => {
+          setConsentimientoCookies(eleccion);
+          setBannerCookiesAbierto(false);
+        }}
       />
     </>
   );

@@ -463,3 +463,27 @@ input[aria-invalid='true'] { border-color: var(--error); }
 .sucursales-opciones { display: grid; gap: 0.5rem; }
 .opcion-sucursal { padding-block: 0.7rem; }
 .opcion-sucursal small { display: block; }
+
+/* ---------- Banner de cookies ---------- */
+.pie-cookies-btn { border: none; background: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.cookies-banner {
+  position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 45;
+  width: min(440px, calc(100% - 2.5rem));
+  background: var(--masa); border: 1.5px solid var(--linea); border-radius: 18px;
+  padding: 1.05rem 1.15rem; display: grid; gap: 0.75rem;
+  box-shadow: 0 18px 45px rgba(30, 18, 10, 0.22);
+}
+.cookies-texto { display: grid; gap: 0.3rem; font-size: 0.92rem; }
+.cookies-texto strong { font-size: 1rem; }
+.cookies-detalle {
+  margin: 0; padding: 0.65rem 0.85rem 0.65rem 1.65rem; border-radius: 12px;
+  background: var(--harina); font-size: 0.84rem; color: var(--gris-corteza); display: grid; gap: 0.35rem;
+}
+.cookies-detalle code { font-size: 0.78rem; }
+.cookies-acciones { display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+.cookies-acciones .btn-texto { font-size: 0.86rem; }
+.cookies-botones { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-left: auto; }
+.cookies-botones .btn { padding: 0.48rem 0.95rem; font-size: 0.88rem; }
+@media (max-width: 760px) {
+  .cookies-banner { left: 0.75rem; right: 0.75rem; bottom: 5rem; width: auto; }
+}

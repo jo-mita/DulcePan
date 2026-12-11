@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { almacen, tiendaApi } from '../api';
+import { almacen, borrador, tiendaApi } from '../api';
 import { normalizarTexto } from '../texto';
 import { AccionCarrito, ChatMensaje, EstadoChat, FaqItem } from '../types';
 
@@ -26,7 +26,7 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
   const [mensajes, setMensajes] = useState<ChatMensaje[]>([]);
   const [estado, setEstado] = useState<EstadoChat>('Bot');
   const [representante, setRepresentante] = useState<string | null>(null);
-  const [texto, setTexto] = useState('');
+  const [texto, setTexto] = useState(() => borrador.leer('chatTexto', ''));
   const [escribiendo, setEscribiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [noLeidos, setNoLeidos] = useState(0);
@@ -103,6 +103,10 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
   useEffect(() => {
     if (vista === 'chat') finRef.current?.scrollIntoView({ block: 'end' });
   }, [mensajes.length, escribiendo, abierto, vista]);
+
+  useEffect(() => {
+    borrador.guardar('chatTexto', texto);
+  }, [texto]);
 
   const faqsFiltradas = useMemo(() => {
     const q = normalizarTexto(filtroFaq.trim());

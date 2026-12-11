@@ -11,7 +11,8 @@
         try {
           var t = null;
           try {
-            t = JSON.parse(localStorage.getItem('dulcepan:tema'));
+            var m = document.cookie.match(/(?:^|;\s*)dulcepan_tema=([^;]+)/);
+            t = JSON.parse(m ? decodeURIComponent(m[1]) : localStorage.getItem('dulcepan:tema'));
           } catch (e) {}
           if (t !== 'oscuro' && t !== 'claro') {
             t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';

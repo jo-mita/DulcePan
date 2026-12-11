@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { rd, tiendaApi, almacen } from '../api';
+import { almacen, borrador, rd, tiendaApi } from '../api';
 import { DeliveryInfo, FormaPago, ItemCarrito, Pedido, Producto, Sucursal, TipoEntrega } from '../types';
 
 interface Props {
@@ -30,13 +30,30 @@ export function Carrito({
   onPedidoCreado,
 }: Props) {
   const datosGuardados = almacen.leer('cliente', { nombre: '', telefono: '', direccion: '', referencia: '' });
-  const [nombre, setNombre] = useState(datosGuardados.nombre);
-  const [telefono, setTelefono] = useState(datosGuardados.telefono);
-  const [tipoEntrega, setTipoEntrega] = useState<TipoEntrega>('Retiro');
-  const [direccion, setDireccion] = useState<string>(datosGuardados.direccion ?? '');
-  const [referencia, setReferencia] = useState<string>(datosGuardados.referencia ?? '');
-  const [nota, setNota] = useState('');
-  const [formaPago, setFormaPago] = useState<FormaPago>('EnLinea');
+  const formCookie = almacen.leer('carritoForm', {
+    nombre: datosGuardados.nombre ?? '',
+    telefono: datosGuardados.telefono ?? '',
+    tipoEntrega: 'Retiro' as TipoEntrega,
+    direccion: datosGuardados.direccion ?? '',
+    referencia: datosGuardados.referencia ?? '',
+    nota: '',
+    formaPago: 'EnLinea' as FormaPago,
+  });
+  const formGuardado = borrador.leer('carritoForm', formCookie);
+  const [nombre, setNombre] = useState(formGuardado.nombre || formCookie.nombre || datosGuardados.nombre || '');
+  const [telefono, setTelefono] = useState(formGuardado.telefono || formCookie.telefono || datosGuardados.telefono || '');
+  const [tipoEntrega, setTipoEntrega] = useState<TipoEntrega>(formGuardado.tipoEntrega ?? formCookie.tipoEntrega ?? 'Retiro');
+  const [direccion, setDireccion] = useState<string>(formGuardado.direccion || formCookie.direccion || datosGuardados.direccion || '');
+  const [referencia, setReferencia] = useState<string>(formGuardado.referencia || formCookie.referencia || datosGuardados.referencia || '');
+  const [nota, setNota] = useState(formGuardado.nota ?? formCookie.nota ?? '');
+  const [formaPago, setFormaPago] = useState<FormaPago>(formGuardado.formaPago ?? formCookie.formaPago ?? 'EnLinea');
+
+  useEffect(() => {
+    const estadoForm = { nombre, telefono, tipoEntrega, direccion, referencia, nota, formaPago };
+    borrador.guardar('carritoForm', estadoForm);
+    almacen.guardar('carritoForm', estadoForm);
+    almacen.guardar('cliente', { nombre, telefono, direccion, referencia });
+  }, [nombre, telefono, tipoEntrega, direccion, referencia, nota, formaPago]);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -77,6 +94,7 @@ export function Carrito({
         items: items.map((i) => ({ productoId: i.productoId, cantidad: i.cantidad })),
       });
       almacen.guardar('cliente', { nombre, telefono, direccion, referencia });
+      almacen.guardar('carritoForm', { nombre, telefono, tipoEntrega, direccion, referencia, nota: '', formaPago });
       setNota('');
       onPedidoCreado(pedido);
     } catch (err: any) {

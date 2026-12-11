@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { validarTarjeta } from '../lib/tarjeta';
-import { formatearNumero } from '../lib/tarjeta';
+import { useEffect, useState } from 'react';
+import { borrador } from '../lib/borrador';
+import { validarTarjeta, formatearNumero } from '../lib/tarjeta';
 
 export interface DatosTarjeta {
   titular: string;
@@ -20,11 +20,20 @@ interface Props {
 
 /** Ventana de cobro de la app de escritorio (FormPago): Tarjeta o Apple Pay. */
 export function PagoModal({ metodo, total, procesando, onCancelar, onCobrar }: Props) {
-  const [titular, setTitular] = useState('');
+  const [titular, setTitular] = useState(() => borrador.leer('pagoModalTitular', ''));
   const [numero, setNumero] = useState('');
   const [vence, setVence] = useState('');
   const [cvv, setCvv] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    borrador.guardar('pagoModalTitular', titular);
+  }, [titular]);
+
+  const cancelar = () => {
+    borrador.borrar('pagoModalTitular');
+    onCancelar();
+  };
 
   const cobrar = (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +51,7 @@ export function PagoModal({ metodo, total, procesando, onCancelar, onCobrar }: P
   };
 
   return (
-    <div className="modal-fondo" role="dialog" aria-modal="true" onClick={onCancelar}>
+    <div className="modal-fondo" role="dialog" aria-modal="true" onClick={cancelar}>
       <form className="modal-panel pago-modal" onSubmit={cobrar} onClick={(e) => e.stopPropagation()} autoComplete="off">
         <h3 className="pago-total">Total a cobrar: RD$ {total.toFixed(2)}</h3>
         <p className="muted">{metodo === 'Tarjeta' ? '💳 Pago con tarjeta' : '🍎 Pago con Apple Pay'}</p>
@@ -89,7 +98,7 @@ export function PagoModal({ metodo, total, procesando, onCancelar, onCobrar }: P
         {error && <div className="alert" role="alert">{error}</div>}
 
         <div className="modal-acciones">
-          <button type="button" className="btn btn-secundario" onClick={onCancelar} disabled={procesando}>Cancelar</button>
+          <button type="button" className="btn btn-secundario" onClick={cancelar} disabled={procesando}>Cancelar</button>
           <button type="submit" className="btn btn-ok" disabled={procesando}>
             {procesando ? 'Cobrando…' : `Cobrar RD$ ${total.toFixed(2)}`}
           </button>

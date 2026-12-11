@@ -1,3 +1,11 @@
+import {
+  borrarCookie,
+  duracionCookiePorClave,
+  esCookieOpcional,
+  guardarCookie,
+  leerConsentimientoCookies,
+  leerCookie,
+} from './cookies';
 import { AccionCarrito, Categoria, ChatMensaje, EstadoChat, FaqItem, FormaPago, NegocioInfo, Pedido, Producto, Sucursal, TipoEntrega } from './types';
 
 // Dirección de la API de DulcePan. Se puede cambiar con la variable VITE_API_URL al publicar.
@@ -77,10 +85,14 @@ export const tiendaApi = {
   faq: () => request<FaqItem[]>('/tienda/faq'),
 };
 
-/** Guardar cosas pequeñas en el navegador (carrito, código del último pedido, chat). */
+/** Guardar preferencias y estado en cookies reales (y localStorage como respaldo). */
 export const almacen = {
   leer<T>(clave: string, porDefecto: T): T {
     try {
+      if (clave !== 'carrito') {
+        const cookie = leerCookie(`dulcepan_${clave}`);
+        if (cookie !== null) return JSON.parse(cookie) as T;
+      }
       const v = localStorage.getItem(`dulcepan:${clave}`);
       return v ? (JSON.parse(v) as T) : porDefecto;
     } catch {
@@ -89,14 +101,56 @@ export const almacen = {
   },
   guardar(clave: string, valor: unknown) {
     try {
-      localStorage.setItem(`dulcepan:${clave}`, JSON.stringify(valor));
+      const json = JSON.stringify(valor);
+      if (clave === 'carrito') {
+        localStorage.setItem(`dulcepan:${clave}`, json);
+        return;
+      }
+
+      const consentimiento = leerConsentimientoCookies();
+      if (esCookieOpcional(clave) && consentimiento === 'necesarias') {
+        borrarCookie(`dulcepan_${clave}`);
+        localStorage.removeItem(`dulcepan:${clave}`);
+        return;
+      }
+
+      localStorage.setItem(`dulcepan:${clave}`, json);
+      if (!esCookieOpcional(clave) || consentimiento === 'todas') {
+        guardarCookie(`dulcepan_${clave}`, json, duracionCookiePorClave(clave));
+      }
     } catch {
       /* navegador sin almacenamiento: se ignora */
     }
   },
   borrar(clave: string) {
     try {
+      borrarCookie(`dulcepan_${clave}`);
       localStorage.removeItem(`dulcepan:${clave}`);
+    } catch {
+      /* se ignora */
+    }
+  },
+};
+
+export const borrador = {
+  leer<T>(clave: string, porDefecto: T): T {
+    try {
+      const v = sessionStorage.getItem(`dulcepan:borrador:${clave}`);
+      return v ? (JSON.parse(v) as T) : porDefecto;
+    } catch {
+      return porDefecto;
+    }
+  },
+  guardar(clave: string, valor: unknown) {
+    try {
+      sessionStorage.setItem(`dulcepan:borrador:${clave}`, JSON.stringify(valor));
+    } catch {
+      /* se ignora */
+    }
+  },
+  borrar(clave: string) {
+    try {
+      sessionStorage.removeItem(`dulcepan:borrador:${clave}`);
     } catch {
       /* se ignora */
     }

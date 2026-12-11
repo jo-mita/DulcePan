@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { dulcePanApi } from '../api/client';
+import { borrador } from '../lib/borrador';
 import { normalizarTexto } from '../lib/texto';
 import { InventarioItem, NuevoPedidoDomicilio as Datos, Sucursal } from '../types/dulcepan';
 
@@ -17,17 +18,36 @@ interface Props {
  * y los productos. La mercancía queda apartada al instante para que no se venda en mostrador.
  */
 export function NuevoPedidoDomicilio({ sucursales, sucursalInicial, inventario, onCerrar, onCreado }: Props) {
-  const [sucursalId, setSucursalId] = useState(sucursalInicial || sucursales[0]?.id || '');
-  const [cliente, setCliente] = useState('');
-  const [telefono, setTelefono] = useState('');
-  const [direccion, setDireccion] = useState('');
-  const [referencia, setReferencia] = useState('');
-  const [nota, setNota] = useState('');
-  const [formaPago, setFormaPago] = useState<Datos['formaPago']>('EnTienda');
+  const guardado = borrador.leer('nuevoPedidoDom', {
+    sucursalId: sucursalInicial || sucursales[0]?.id || '',
+    cliente: '',
+    telefono: '',
+    direccion: '',
+    referencia: '',
+    nota: '',
+    formaPago: 'EnTienda' as Datos['formaPago'],
+    items: {} as Record<string, number>,
+  });
+  const [sucursalId, setSucursalId] = useState(guardado.sucursalId || sucursalInicial || sucursales[0]?.id || '');
+  const [cliente, setCliente] = useState(guardado.cliente);
+  const [telefono, setTelefono] = useState(guardado.telefono);
+  const [direccion, setDireccion] = useState(guardado.direccion);
+  const [referencia, setReferencia] = useState(guardado.referencia);
+  const [nota, setNota] = useState(guardado.nota);
+  const [formaPago, setFormaPago] = useState<Datos['formaPago']>(guardado.formaPago);
   const [buscar, setBuscar] = useState('');
-  const [items, setItems] = useState<Record<string, number>>({});
+  const [items, setItems] = useState<Record<string, number>>(guardado.items);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
+
+  useEffect(() => {
+    borrador.guardar('nuevoPedidoDom', { sucursalId, cliente, telefono, direccion, referencia, nota, formaPago, items });
+  }, [sucursalId, cliente, telefono, direccion, referencia, nota, formaPago, items]);
+
+  const cerrarYLimpiar = () => {
+    borrador.borrar('nuevoPedidoDom');
+    onCerrar();
+  };
 
   const deLaSucursal = useMemo(
     () => inventario.filter((i) => i.sucursalId === sucursalId).sort((a, b) => a.productoNombre.localeCompare(b.productoNombre)),
@@ -76,6 +96,7 @@ export function NuevoPedidoDomicilio({ sucursales, sucursalInicial, inventario, 
         referenciaEntrega: referencia,
         items: elegidos.map((i) => ({ productoId: i.productoId, cantidad: items[i.productoId] })),
       });
+      borrador.borrar('nuevoPedidoDom');
       await onCreado(pedido.codigo);
     } catch (err: any) {
       setError(err.message);
@@ -89,7 +110,7 @@ export function NuevoPedidoDomicilio({ sucursales, sucursalInicial, inventario, 
       <form className="modal-panel" onSubmit={enviar} onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h3 id="titulo-nuevo-pedido">Nuevo pedido a domicilio</h3>
-          <button type="button" className="btn btn-link" onClick={onCerrar}>Cerrar</button>
+          <button type="button" className="btn btn-link" onClick={cerrarYLimpiar}>Cerrar</button>
         </div>
 
         <div className="form-pedido-dom">
@@ -172,7 +193,7 @@ export function NuevoPedidoDomicilio({ sucursales, sucursalInicial, inventario, 
         {error && <div className="alert alert-error" role="alert">{error}</div>}
 
         <div className="modal-acciones">
-          <button type="button" className="btn btn-link" onClick={onCerrar}>Cancelar</button>
+          <button type="button" className="btn btn-link" onClick={cerrarYLimpiar}>Cancelar</button>
           <button className="btn btn-ok" type="submit" disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar pedido'}</button>
         </div>
       </form>

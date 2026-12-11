@@ -141,3 +141,9 @@
 :root[data-tema='oscuro'] .faq-pregunta span:last-child,
 :root[data-tema='oscuro'] .faq-preguntar-btn { color: var(--azulejo-claro); }
 :root[data-tema='oscuro'] .faq-respuesta { color: var(--gris-corteza); }
+
+/* ---------- Banner de cookies ---------- */
+:root[data-tema='oscuro'] .cookies-banner {
+  background: var(--superficie); border-color: var(--linea); box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+}
+:root[data-tema='oscuro'] .cookies-detalle { background: var(--harina); color: var(--gris-corteza); }
