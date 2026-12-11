@@ -348,7 +348,7 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
         )}
       </nav>
 
-      <main className="container">
+      <main className={`container ${tab === 'pos' ? 'container-pos' : ''}`}>
         {mensaje && (
           <div className={`alert ${mensaje.tipo === 'ok' ? 'alert-success' : ''}`}>
             {mensaje.texto}
@@ -357,8 +357,8 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
 
         {/* TAB 1: PUNTO DE VENTA (con las fotos, descuentos y cobro de la app de escritorio) */}
         {tab === 'pos' && (
-          <div className="grid-2">
-            <div className="card">
+          <div className="pos-layout">
+            <div className="card pos-productos">
               <h3>Productos en Sucursal</h3>
               {!cajaAbiertaActual && (
                 <div className="alert">
@@ -417,7 +417,7 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
               </div>
             </div>
 
-            <div className="card">
+            <div className="card factura-card">
               <h3>Factura Actual</h3>
               {carrito.length === 0 ? (
                 <p style={{ color: '#64748b' }}>Agrega productos para facturar.</p>
