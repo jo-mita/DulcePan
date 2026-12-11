@@ -307,7 +307,10 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
   return (
     <div>
       <header className="navbar">
-        <h1>🥐 DulcePan — Gestión Integral</h1>
+        <h1 className="navbar-marca">
+          <img className="navbar-logo" src="/logo-dulcepan.png" alt="" aria-hidden="true" />
+          DulcePan — Gestión Integral
+        </h1>
         <div className="nav-controls">
           <select
             style={{ marginBottom: 0, width: 'auto' }}

@@ -187,7 +187,7 @@ export function App() {
 
       <header className="barra">
         <a className="marca" href="#inicio">
-          <span className="marca-icono" aria-hidden="true">🥐</span>
+          <img className="marca-logo" src="/logo-dulcepan.png" alt="" aria-hidden="true" />
           {info?.nombre ?? 'DulcePan'}
         </a>
         <nav className="barra-nav" aria-label="Principal">
@@ -207,6 +207,7 @@ export function App() {
         {/* ---------- Portada ---------- */}
         <section className="portada" id="inicio" style={{ ['--portada-img' as string]: `url("${portada}")` }}>
           <div className="portada-texto">
+            <img className="portada-logo" src="/logo-dulcepan.png" alt="Logo DulcePan" />
             <h1>{info?.delivery.activo ? 'Pan caliente, en tu mesa.' : 'Pan caliente, listo para recoger.'}</h1>
             <p>
               {info?.descripcion ||
@@ -401,9 +402,12 @@ export function App() {
       </main>
 
       <footer className="pie">
-        <div>
-          <strong className="pie-marca">{info?.nombre ?? 'DulcePan'}</strong>
-          <p>{info?.eslogan}</p>
+        <div className="pie-marca-fila">
+          <img className="pie-logo" src="/logo-dulcepan.png" alt="" aria-hidden="true" />
+          <div>
+            <strong className="pie-marca">{info?.nombre ?? 'DulcePan'}</strong>
+            <p>{info?.eslogan}</p>
+          </div>
         </div>
         <div className="pie-contacto">
           {info?.telefono && <a href={`tel:${info.telefono}`}>{info.telefono}</a>}

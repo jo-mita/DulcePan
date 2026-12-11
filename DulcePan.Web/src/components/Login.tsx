@@ -28,7 +28,7 @@ export function Login({ onEntrar }: { onEntrar: (u: UsuarioSesion) => void }) {
     <div className="login-fondo">
       <BotonTema flotante />
       <form className="login-tarjeta" onSubmit={entrar}>
-        <div className="login-marca">🥐</div>
+        <img className="login-logo" src="/logo-dulcepan.png" alt="DulcePan" />
         <h1>DulcePan</h1>
         <p className="muted">Sistema interno: ventas, caja, pedidos y administración.</p>
 

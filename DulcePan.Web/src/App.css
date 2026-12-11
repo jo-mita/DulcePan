@@ -14,7 +14,7 @@
 }
 
 * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-body { margin: 0; background: var(--bg); color: var(--text); }
+html, body { margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
 
 .navbar {
   background: var(--primary-dark);
@@ -28,7 +28,9 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 }
 
 .navbar h1 { margin: 0; font-size: 1.4rem; }
-.nav-controls { display: flex; gap: 0.75rem; align-items: center; }
+.navbar-marca { display: flex; align-items: center; gap: 0.65rem; }
+.navbar-logo { width: 2.35rem; height: 2.35rem; border-radius: 50%; flex: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.nav-controls { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
 
 .tabs {
   display: flex;
@@ -64,6 +66,9 @@ body { margin: 0; background: var(--bg); color: var(--text); }
   border-radius: 10px;
   padding: 1.25rem;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .product-grid {
@@ -133,7 +138,7 @@ input, select {
 .check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; cursor: pointer; }
 .check input { width: auto; margin: 0; }
 
-.pedidos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; }
+.pedidos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 1rem; }
 .pedido-card { display: flex; flex-direction: column; gap: 0.6rem; border-top: 4px solid #94a3b8; }
 .pedido-card.estado-Nuevo { border-top-color: #dc2626; }
 .pedido-card.estado-EnPreparacion { border-top-color: #d97706; }
@@ -192,6 +197,7 @@ input, select {
 .login-tarjeta h1 { margin: 0.25rem 0; color: var(--primary-dark); }
 .login-tarjeta label { font-weight: 600; font-size: 0.9rem; margin-top: 0.5rem; }
 .login-marca { font-size: 2.5rem; }
+.login-logo { width: 6rem; height: 6rem; border-radius: 50%; margin: 0 auto 0.5rem; display: block; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22); }
 .login-nota { margin-top: 1rem; text-align: center; }
 .campo-contrasena { display: flex; gap: 0.5rem; align-items: center; }
 .campo-contrasena input { flex: 1; }
@@ -465,3 +471,44 @@ tr.fila-activa td { background: #fff7ec; }
 .faq-admin-der { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
 .faq-admin-check { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 !important; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
 .faq-admin-check input { width: auto; margin: 0; }
+
+/* ===== Responsive (tablet y celular) ===== */
+@media (max-width: 900px) {
+  .navbar { padding: 0.85rem 1rem; gap: 0.75rem; }
+  .tabs {
+    padding: 0.5rem 0.75rem 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .tab-btn { white-space: nowrap; flex: none; padding: 0.65rem 0.9rem; font-size: 0.92rem; }
+  .tab-admin, .tab-historial { margin-left: 0; }
+  .container { margin: 1rem auto; padding: 0 0.75rem; }
+  .pos-productos .product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+    max-height: 62vh;
+  }
+  .chat-lista { max-height: 36vh; }
+  .chat-detalle { height: 65vh; }
+  .burbuja { max-width: 90%; }
+}
+
+@media (max-width: 600px) {
+  .navbar h1 { font-size: 1.15rem; }
+  .navbar-logo { width: 2rem; height: 2rem; }
+  .nav-controls { width: 100%; gap: 0.5rem; }
+  .usuario-menu { border-left: none; padding-left: 0; width: 100%; justify-content: space-between; flex-wrap: wrap; }
+  .card { padding: 0.9rem; }
+  .fila-2 { grid-template-columns: 1fr; }
+  .modal-panel { padding: 1rem; }
+  .login-tarjeta { padding: 1.4rem; }
+  .inv-pestanas { flex-wrap: wrap; border-radius: 12px; width: 100%; }
+  .inv-pestanas button { flex: 1 1 auto; text-align: center; }
+  .inv-select-cat { width: 100%; }
+  .inv-tabla-scroll { max-height: 65vh; }
+  .toolbar-controls { width: 100%; gap: 0.5rem; }
+  .restablecer { flex-wrap: wrap; }
+  .chat-form { flex-wrap: wrap; }
+  .chat-form input { min-width: 0; }
+}
