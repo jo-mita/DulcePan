@@ -171,6 +171,9 @@
 :root[data-tema='oscuro'] .inv-pestanas button { color: #d9c3ae; }
 :root[data-tema='oscuro'] .inv-pestanas button.activa { background: #a9692a; color: #fff; }
 :root[data-tema='oscuro'] .inv-grupo h4 { background: var(--t-marca); color: #fff; }
+:root[data-tema='oscuro'] .inv-tabla-scroll { border-color: var(--border); }
+:root[data-tema='oscuro'] .inv-cat-toggle { color: #f0d6b4; }
+:root[data-tema='oscuro'] .transf-preview { background: var(--t-elevado); border-color: var(--border); color: var(--text); }
 
 /* ---------- Datos del negocio ---------- */
 :root[data-tema='oscuro'] .negocio-bloque { border-top-color: var(--border); }

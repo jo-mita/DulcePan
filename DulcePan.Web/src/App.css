@@ -308,7 +308,10 @@ input, select {
 .precio-final { margin: 0.55rem 0 0; font-weight: 700; color: var(--primary-dark); }
 
 /* ---------- Inventario por sucursal ---------- */
-.grid-inventario { align-items: start; }
+.container-inv { max-width: 1500px; }
+.grid-inventario { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.25rem; align-items: start; }
+@media (max-width: 980px) { .grid-inventario { grid-template-columns: 1fr; } }
+.inv-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; }
 .inv-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin: 0.75rem 0 1rem; }
 .inv-resumen-tarjeta {
   display: flex; flex-direction: column; gap: 0.3rem; align-items: flex-start; text-align: left;
@@ -317,19 +320,35 @@ input, select {
 .inv-resumen-tarjeta strong { font-size: 1.05rem; }
 .inv-resumen-tarjeta span:not(.badge) { color: #6b5a4a; font-size: 0.9rem; }
 .inv-resumen-tarjeta.activa { border-color: #7a4a26; background: #fff1e0; }
-.inv-filtros { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.5rem; }
-.inv-filtros input[type=search] { flex: 1 1 220px; margin: 0; }
+.inv-filtros { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; margin-bottom: 0.5rem; }
+.inv-filtros input[type=search] { flex: 1 1 200px; margin: 0; }
+.inv-select-cat { width: auto; margin: 0; min-width: 170px; }
 .inv-pestanas { display: flex; gap: 0.25rem; background: #f4e8da; padding: 0.25rem; border-radius: 999px; }
-.inv-pestanas button { border: 0; background: transparent; padding: 0.4rem 0.9rem; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600; color: #6b4a30; }
+.inv-pestanas button { border: 0; background: transparent; padding: 0.4rem 0.9rem; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600; color: #6b4a30; white-space: nowrap; }
 .inv-pestanas button.activa { background: #7a4a26; color: #fff; }
-.inv-check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; margin: 0; }
+.inv-check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; margin: 0; white-space: nowrap; }
 .inv-check input { width: auto; margin: 0; }
-.inv-grupo { margin-top: 1.25rem; }
-.inv-grupo h4 { margin: 0; padding: 0.5rem 0.75rem; background: #7a4a26; color: #fff; border-radius: 8px; display: flex; justify-content: space-between; align-items: baseline; }
-.inv-grupo h4 small { font-weight: 500; opacity: 0.85; }
-.inv-categoria td { background: #f7eadb; font-weight: 700; color: #5a3a22; padding-top: 0.45rem; padding-bottom: 0.45rem; }
-.inv-codigo { color: #8a7766; font-size: 0.85rem; white-space: nowrap; }
+.inv-meta { margin: 0.35rem 0 0.5rem; font-size: 0.85rem; }
+.inv-tabla-scroll { max-height: 540px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.inv-tabla { margin-top: 0; }
+.inv-tabla thead th { position: sticky; top: 0; z-index: 2; }
+.inv-tabla td, .inv-tabla th { padding: 0.5rem 0.6rem; font-size: 0.9rem; }
+.inv-precio { white-space: nowrap; }
+.inv-categoria td { background: #f7eadb; padding: 0; }
+.inv-cat-toggle {
+  width: 100%; border: 0; background: transparent; padding: 0.45rem 0.65rem;
+  display: flex; justify-content: space-between; align-items: center;
+  font: inherit; font-weight: 700; color: #5a3a22; cursor: pointer; text-align: left;
+}
+.inv-cat-toggle small { font-weight: 500; opacity: 0.8; }
+.inv-btn-transf { font-size: 1.05rem; text-decoration: none; padding: 0.15rem 0.4rem; }
+.inv-codigo { color: #8a7766; font-size: 0.82rem; white-space: nowrap; }
 .inv-vacio { color: #8a7766; padding: 0.75rem; }
+.transf-card { position: sticky; top: 0.75rem; }
+.transf-card h3 { margin: 0 0 0.5rem; }
+.transf-sucursales-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; }
+.transf-preview { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.45rem 0.7rem; margin: -0.3rem 0 0.65rem; border-radius: 6px; background: #fffaf4; border: 1px solid var(--border); font-size: 0.85rem; }
+@media (max-width: 980px) { .transf-card { position: static; } }
 
 /* ---------- Datos del negocio: estado y horario ---------- */
 .negocio-bloque { margin: 1.25rem 0; padding-top: 1rem; border-top: 1px solid #ead9c6; }

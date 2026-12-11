@@ -381,7 +381,7 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
         )}
       </nav>
 
-      <main className={`container ${tab === 'pos' ? 'container-pos' : ''}`}>
+      <main className={`container ${tab === 'pos' ? 'container-pos' : tab === 'inventario' ? 'container-inv' : ''}`}>
         {mensaje && (
           <div className={`alert ${mensaje.tipo === 'ok' ? 'alert-success' : ''}`}>
             {mensaje.texto}
@@ -662,50 +662,122 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
         )}
 
         {/* TAB 4: INVENTARIO CENTRALIZADO Y TRANSFERENCIAS (HU 5 y HU 6) */}
-        {tab === 'inventario' && (
-          <div className="grid-2 grid-inventario">
-            <InventarioPorSucursal inventario={inventario} sucursales={sucursales} sucursalInicial={sucursalActual} />
+        {tab === 'inventario' && (() => {
+          const stockOrigen = transf.origenId && transf.productoId
+            ? inventario.find((i) => i.sucursalId === transf.origenId && i.productoId === transf.productoId)?.stock ?? 0
+            : null;
+          const stockDestino = transf.destinoId && transf.productoId
+            ? inventario.find((i) => i.sucursalId === transf.destinoId && i.productoId === transf.productoId)?.stock ?? 0
+            : null;
+          const mismasSucursales = Boolean(transf.origenId && transf.destinoId && transf.origenId === transf.destinoId);
+          const excedeStock = stockOrigen !== null && transf.cantidad > stockOrigen;
 
-            <div className="card">
-              <h3>Transferir Productos entre Sucursales</h3>
-              <form onSubmit={handleTransferir}>
-                <label>Sucursal Origen:</label>
-                <select value={transf.origenId} onChange={(e) => setTransf({ ...transf, origenId: e.target.value })} required>
-                  <option value="">Seleccionar origen...</option>
-                  {sucursales.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
-                </select>
+          return (
+            <div className="grid-inventario">
+              <InventarioPorSucursal
+                inventario={inventario}
+                sucursales={sucursales}
+                sucursalInicial={sucursalActual}
+                onTransferirProducto={(productoId, origenId, destinoId) => {
+                  setTransf((t) => ({
+                    ...t,
+                    productoId,
+                    origenId: origenId ?? t.origenId,
+                    destinoId: destinoId ?? (origenId && t.destinoId === origenId ? '' : t.destinoId),
+                    cantidad: 1,
+                  }));
+                }}
+              />
 
-                <label>Sucursal Destino:</label>
-                <select value={transf.destinoId} onChange={(e) => setTransf({ ...transf, destinoId: e.target.value })} required>
-                  <option value="">Seleccionar destino...</option>
-                  {sucursales.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
-                </select>
+              <div className="card transf-card">
+                <h3>Transferir entre sucursales</h3>
+                <p className="muted" style={{ marginTop: '-0.35rem' }}>
+                  Mueve mercancía de una tienda a otra o pulsa <strong>⇄</strong> en cualquier producto.
+                </p>
+                <form onSubmit={handleTransferir}>
+                  <div className="transf-sucursales-head">
+                    <label style={{ margin: 0 }}>Sucursal Origen:</label>
+                    <button
+                      type="button"
+                      className="btn-link"
+                      title="Intercambiar origen y destino"
+                      onClick={() => setTransf((t) => ({ ...t, origenId: t.destinoId, destinoId: t.origenId }))}
+                    >
+                      ⇅ Intercambiar
+                    </button>
+                  </div>
+                  <select value={transf.origenId} onChange={(e) => setTransf({ ...transf, origenId: e.target.value })} required>
+                    <option value="">Seleccionar origen...</option>
+                    {sucursales.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
+                  </select>
 
-                <label>Producto:</label>
-                <BuscadorProducto
-                  productos={productos}
-                  value={transf.productoId}
-                  onChange={(productoId) => setTransf({ ...transf, productoId })}
-                  stockPorProducto={
-                    transf.origenId
-                      ? new Map(inventario.filter((i) => i.sucursalId === transf.origenId).map((i) => [i.productoId, i.stock]))
-                      : undefined
-                  }
-                />
+                  <label>Sucursal Destino:</label>
+                  <select value={transf.destinoId} onChange={(e) => setTransf({ ...transf, destinoId: e.target.value })} required>
+                    <option value="">Seleccionar destino...</option>
+                    {sucursales.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
+                  </select>
 
-                <label>Cantidad:</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={transf.cantidad}
-                  onChange={(e) => setTransf({ ...transf, cantidad: parseInt(e.target.value, 10) })}
-                  required
-                />
-                <button className="btn" type="submit">Transferir Stock</button>
-              </form>
+                  <label>Producto:</label>
+                  <BuscadorProducto
+                    productos={productos}
+                    value={transf.productoId}
+                    onChange={(productoId) => setTransf({ ...transf, productoId })}
+                    stockPorProducto={
+                      transf.origenId
+                        ? new Map(inventario.filter((i) => i.sucursalId === transf.origenId).map((i) => [i.productoId, i.stock]))
+                        : undefined
+                    }
+                  />
+
+                  {transf.productoId && (stockOrigen !== null || stockDestino !== null) && (
+                    <div className="transf-preview">
+                      {stockOrigen !== null && (
+                        <span>
+                          Origen: <strong>{stockOrigen} u.</strong>
+                        </span>
+                      )}
+                      {stockDestino !== null && (
+                        <span>
+                          Destino: <strong>{stockDestino} u.</strong>
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <label>Cantidad:</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={stockOrigen !== null && stockOrigen > 0 ? stockOrigen : undefined}
+                    value={Number.isNaN(transf.cantidad) ? '' : transf.cantidad}
+                    onChange={(e) => setTransf({ ...transf, cantidad: parseInt(e.target.value, 10) || 1 })}
+                    required
+                  />
+
+                  {mismasSucursales && (
+                    <p className="muted" style={{ color: '#dc2626', marginTop: '-0.25rem' }}>
+                      Origen y destino deben ser sucursales distintas.
+                    </p>
+                  )}
+                  {excedeStock && (
+                    <p className="muted" style={{ color: '#dc2626', marginTop: '-0.25rem' }}>
+                      Solo hay {stockOrigen} unidad(es) en la sucursal de origen.
+                    </p>
+                  )}
+
+                  <button
+                    className="btn"
+                    style={{ width: '100%' }}
+                    type="submit"
+                    disabled={mismasSucursales || excedeStock}
+                  >
+                    Transferir Stock
+                  </button>
+                </form>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* TAB 5: CUENTAS POR COBRAR Y ABONOS (HU 4 / Req 3) */}
         {tab === 'clientes' && (
