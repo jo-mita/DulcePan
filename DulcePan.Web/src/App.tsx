@@ -109,7 +109,9 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
   const [pedidosOnline, setPedidosOnline] = useState<PedidoOnline[]>([]);
   const [conversaciones, setConversaciones] = useState<ConversacionResumen[]>([]);
   const [verTodasSucursales, setVerTodasSucursales] = useState(true);
-  const [verPedidosCerrados, setVerPedidosCerrados] = useState(false);
+  const [verPedidosCerrados, setVerPedidosCerrados] = useState(
+    () => borrador.leer('pedidosVerEntregados', false) || borrador.leer('pedidosVerCancelados', false)
+  );
 
   const cargarTiendaWeb = useCallback(async () => {
     try {

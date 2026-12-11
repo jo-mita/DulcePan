@@ -73,10 +73,18 @@ export function PedidosOnline({
   const [repartidores, setRepartidores] = useState<Repartidor[]>([]);
   const [elegido, setElegido] = useState<Record<string, string>>({});
   const [nuevoAbierto, setNuevoAbierto] = useState(() => borrador.leer('nuevoPedidoDomAbierto', false));
+  const [verEntregados, setVerEntregados] = useState(() => borrador.leer('pedidosVerEntregados', verCerrados));
+  const [verCancelados, setVerCancelados] = useState(() => borrador.leer('pedidosVerCancelados', verCerrados));
 
   useEffect(() => {
     borrador.guardar('nuevoPedidoDomAbierto', nuevoAbierto);
   }, [nuevoAbierto]);
+
+  useEffect(() => {
+    borrador.guardar('pedidosVerEntregados', verEntregados);
+    borrador.guardar('pedidosVerCancelados', verCancelados);
+    setVerCerrados(verEntregados || verCancelados);
+  }, [verEntregados, verCancelados, setVerCerrados]);
 
   const cargarRepartidores = useCallback(() => {
     dulcePanApi.getRepartidores().then(setRepartidores).catch(() => undefined);
@@ -89,9 +97,13 @@ export function PedidosOnline({
   const [ocupado, setOcupado] = useState<string | null>(null);
 
   const nombreSucursalActual = sucursales.find((s) => s.id === sucursalActual)?.nombre ?? '';
-  const lista = [...pedidos].sort(
-    (a, b) => ORDEN[a.estado] - ORDEN[b.estado] || new Date(b.creadoUtc).getTime() - new Date(a.creadoUtc).getTime()
-  );
+  const lista = pedidos
+    .filter((p) => {
+      if (p.estado === 'Entregado') return verEntregados;
+      if (p.estado === 'Cancelado') return verCancelados;
+      return true;
+    })
+    .sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado] || new Date(b.creadoUtc).getTime() - new Date(a.creadoUtc).getTime());
 
   const ejecutar = async (id: string, accion: () => Promise<{ mensaje?: string } | unknown>, ok: string) => {
     setOcupado(id);
@@ -141,9 +153,22 @@ export function PedidosOnline({
           <label className="check">
             <input type="checkbox" checked={verTodas} onChange={(e) => setVerTodas(e.target.checked)} /> Ver todas las sucursales
           </label>
-          <label className="check">
-            <input type="checkbox" checked={verCerrados} onChange={(e) => setVerCerrados(e.target.checked)} /> Mostrar entregados y cancelados
-          </label>
+          <button
+            type="button"
+            className={`chip ${verEntregados ? 'activa' : ''}`}
+            aria-pressed={verEntregados}
+            onClick={() => setVerEntregados((v) => !v)}
+          >
+            📦 {verEntregados ? 'Ocultar entregados' : 'Mostrar entregados'}
+          </button>
+          <button
+            type="button"
+            className={`chip ${verCancelados ? 'activa' : ''}`}
+            aria-pressed={verCancelados}
+            onClick={() => setVerCancelados((v) => !v)}
+          >
+            ✖ {verCancelados ? 'Ocultar cancelados' : 'Mostrar cancelados'}
+          </button>
         </div>
       </div>
 
@@ -162,7 +187,7 @@ export function PedidosOnline({
       )}
 
       {lista.length === 0 ? (
-        <div className="card empty">No hay pedidos {verCerrados ? '' : 'pendientes '}por ahora. Cuando un cliente compre en la tienda web, aparecerá aquí.</div>
+        <div className="card empty">No hay pedidos {verEntregados || verCancelados ? '' : 'pendientes '}por ahora. Cuando un cliente compre en la tienda web, aparecerá aquí.</div>
       ) : (
         <div className="pedidos-grid">
           {lista.map((p) => {
