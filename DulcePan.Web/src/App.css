@@ -14,7 +14,8 @@
 }
 
 * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-html, body { margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
+html { margin: 0; }
+body { margin: 0; background: var(--bg); color: var(--text); overflow-x: clip; }
 
 .navbar {
   background: var(--primary-dark);
