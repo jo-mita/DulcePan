@@ -157,17 +157,19 @@ export function PedidosOnline({
             type="button"
             className={`chip ${verEntregados ? 'activa' : ''}`}
             aria-pressed={verEntregados}
+            title={verEntregados ? 'Ocultar pedidos entregados' : 'Mostrar pedidos entregados'}
             onClick={() => setVerEntregados((v) => !v)}
           >
-            📦 {verEntregados ? 'Ocultar entregados' : 'Mostrar entregados'}
+            📦 Entregados
           </button>
           <button
             type="button"
             className={`chip ${verCancelados ? 'activa' : ''}`}
             aria-pressed={verCancelados}
+            title={verCancelados ? 'Ocultar pedidos cancelados' : 'Mostrar pedidos cancelados'}
             onClick={() => setVerCancelados((v) => !v)}
           >
-            ✖ {verCancelados ? 'Ocultar cancelados' : 'Mostrar cancelados'}
+            ✖ Cancelados
           </button>
         </div>
       </div>

@@ -128,7 +128,8 @@ input, select {
 .muted { color: #64748b; font-size: 0.85rem; }
 .empty { text-align: center; color: #64748b; padding: 2.5rem 1rem; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
-.toolbar-controls { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.toolbar-controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.toolbar-controls .btn, .toolbar-controls .chip, .toolbar-controls .check { white-space: nowrap; }
 .check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; cursor: pointer; }
 .check input { width: auto; margin: 0; }
 
