@@ -1,4 +1,4 @@
-import { AccionCarrito, Categoria, ChatMensaje, EstadoChat, FormaPago, NegocioInfo, Pedido, Producto, Sucursal, TipoEntrega } from './types';
+import { AccionCarrito, Categoria, ChatMensaje, EstadoChat, FaqItem, FormaPago, NegocioInfo, Pedido, Producto, Sucursal, TipoEntrega } from './types';
 
 // Dirección de la API de DulcePan. Se puede cambiar con la variable VITE_API_URL al publicar.
 const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:5264/api';
@@ -71,6 +71,8 @@ export const tiendaApi = {
       `/tienda/chat/${id}/representante`,
       { method: 'POST' }
     ),
+
+  faq: () => request<FaqItem[]>('/tienda/faq'),
 };
 
 /** Guardar cosas pequeñas en el navegador (carrito, código del último pedido, chat). */

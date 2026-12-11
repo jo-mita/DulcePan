@@ -189,6 +189,8 @@ public class AsistenteClaude(HttpClient http, AsistenteIAOptions opciones)
         sb.AppendLine("CÓMO FUNCIONA LA TIENDA:");
         var d = n.Delivery;
         sb.AppendLine("- El cliente agrega productos al carrito, elige cómo recibirlo (retiro en sucursal o delivery) y la forma de pago.");
+        sb.AppendLine("- En la página web: arriba está el menú, «Sucursales», «Seguir mi pedido» (con el código WEB-XXXXXX) y «Tu pedido» (carrito). En cada producto también hay un botón «¡Lo quiero! Pregúntanos».");
+        sb.AppendLine("- Las conversaciones del chat se borran automáticamente después de 24 horas sin actividad.");
         if (d.Activo)
         {
             sb.AppendLine($"- DELIVERY: sí hay. Zonas: {d.Zonas}. Envío RD$ {d.CostoEnvio.ToString("N2", Num)}" +
@@ -206,7 +208,18 @@ public class AsistenteClaude(HttpClient http, AsistenteIAOptions opciones)
         sb.AppendLine();
         sb.AppendLine("CATÁLOGO REAL (usa SOLO estos productos, precios en pesos dominicanos RD$; 'disponible' = unidades entre todas las sucursales):");
         foreach (var p in ctx.Productos)
-            sb.AppendLine($"- id={p.Id} | {p.Nombre} | {p.Categoria} | RD$ {p.Precio.ToString("N2", Num)} | disponible: {p.Disponible}");
+        {
+            var desc = string.IsNullOrWhiteSpace(p.Descripcion) ? "" : $" | {p.Descripcion}";
+            var oferta = p.DescuentoPorcentaje > 0 ? $" (descuento {p.DescuentoPorcentaje:0}%, antes RD$ {p.PrecioOriginal.ToString("N2", Num)})" : "";
+            sb.AppendLine($"- id={p.Id} | {p.Nombre} | {p.Categoria} | RD$ {p.Precio.ToString("N2", Num)}{oferta} | disponible: {p.Disponible}{desc}");
+        }
+        if (ctx.Faq is { Count: > 0 })
+        {
+            sb.AppendLine();
+            sb.AppendLine("PREGUNTAS FRECUENTES DEL NEGOCIO:");
+            foreach (var f in ctx.Faq.Where(x => x.Activa))
+                sb.AppendLine($"- P: {f.Pregunta} -> R: {f.Respuesta}");
+        }
         sb.AppendLine();
         sb.AppendLine("SUCURSALES:");
         foreach (var s in ctx.Sucursales)

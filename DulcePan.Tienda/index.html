@@ -5,6 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="DulcePan: pan fresco y repostería dominicana. Pide en línea, retira en tu sucursal o recíbelo en casa." />
     <meta name="theme-color" content="#0E6E74" />
+    <script>
+      /* Tema antes del primer render, para que no parpadee. Misma lógica que src/tema.ts */
+      (function () {
+        try {
+          var t = null;
+          try {
+            t = JSON.parse(localStorage.getItem('dulcepan:tema'));
+          } catch (e) {}
+          if (t !== 'oscuro' && t !== 'claro') {
+            t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+          }
+          var r = document.documentElement;
+          r.dataset.tema = t;
+          r.style.colorScheme = t === 'oscuro' ? 'dark' : 'light';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'oscuro' ? '#17120f' : '#0E6E74');
+        } catch (e) {}
+      })();
+    </script>
     <title>DulcePan — Pide en línea, retira o recibe en casa</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

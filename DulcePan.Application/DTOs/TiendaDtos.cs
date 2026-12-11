@@ -157,3 +157,10 @@ public record ConversacionResumenDto(
 public record ResponderChatRequest(string RepresentanteNombre, string Texto);
 
 public record TomarChatRequest(string RepresentanteNombre);
+
+// ---------- Preguntas frecuentes ----------
+
+/// <summary>Pregunta frecuente del chat. Las edita el admin; la tienda solo muestra las activas.</summary>
+public record FaqDto(Guid Id, string Pregunta, string Respuesta, bool Activa = true);
+
+public record GuardarFaqRequest(List<FaqDto> Items);

@@ -4,6 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DulcePan - Gestión de Panadería</title>
+    <script>
+      // Aplica el tema antes del primer render para evitar parpadeo.
+      (function () {
+        try {
+          var t = localStorage.getItem('dulcepan-web:tema');
+          if (t !== 'oscuro' && t !== 'claro') {
+            t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+          }
+          var r = document.documentElement;
+          r.dataset.tema = t;
+          r.style.colorScheme = t === 'oscuro' ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

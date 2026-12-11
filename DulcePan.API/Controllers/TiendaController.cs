@@ -15,10 +15,14 @@ namespace DulcePan.API.Controllers;
 public class TiendaController(
     CatalogoTiendaService catalogo,
     PedidoService pedidos,
-    ChatService chat) : ControllerBase
+    ChatService chat,
+    ConfiguracionService configuracion) : ControllerBase
 {
     [HttpGet("info")]
     public async Task<ActionResult<NegocioInfoDto>> GetInfo() => Ok(await catalogo.ObtenerNegocioAsync());
+
+    [HttpGet("faq")]
+    public async Task<ActionResult<List<FaqDto>>> GetFaq() => Ok(await configuracion.ObtenerFaqActivasAsync());
 
     [HttpGet("categorias")]
     public async Task<ActionResult<List<CategoriaTiendaDto>>> GetCategorias() => Ok(await catalogo.ObtenerCategoriasAsync());

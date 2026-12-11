@@ -42,6 +42,7 @@ builder.Services.AddScoped<CatalogoAdminService>();
 builder.Services.AddScoped<PedidoService>();
 builder.Services.AddScoped<RepartidorService>();
 builder.Services.AddScoped<ChatService>();
+builder.Services.AddHostedService<DulcePan.API.LimpiezaChatService>();
 builder.Services.AddScoped<AuthService>();
 
 // Fotos subidas desde el admin: DulcePan.API/wwwroot/uploads

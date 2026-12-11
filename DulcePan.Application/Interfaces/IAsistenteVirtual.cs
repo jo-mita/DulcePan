@@ -26,4 +26,5 @@ public record ContextoTienda(
     NegocioInfoDto Negocio,
     List<SucursalTiendaDto> Sucursales,
     List<ProductoTiendaDto> Productos,
-    Func<string, Task<PedidoDto?>> BuscarPedido);
+    Func<string, Task<PedidoDto?>> BuscarPedido,
+    List<FaqDto>? Faq = null);

@@ -28,8 +28,12 @@ export function ChatClientes({ conversaciones, representanteNombre, setRepresent
   const [enviando, setEnviando] = useState(false);
   const finRef = useRef<HTMLDivElement>(null);
 
-  // Seleccionar automáticamente la primera que espera representante
+  // Seleccionar automáticamente la primera que espera representante o limpiar si expiró
   useEffect(() => {
+    if (seleccionada && !conversaciones.some((c) => c.id === seleccionada)) {
+      setSeleccionada(null);
+      setDetalle(null);
+    }
     if (!seleccionada && conversaciones.length > 0) {
       const espera = conversaciones.find((c) => c.estado === 'EsperandoRepresentante');
       setSeleccionada((espera ?? conversaciones[0]).id);
@@ -84,6 +88,7 @@ export function ChatClientes({ conversaciones, representanteNombre, setRepresent
     <div className="chat-admin">
       <div className="card chat-lista">
         <h3>Conversaciones</h3>
+        <p className="muted" style={{ marginTop: '-0.25rem' }}>Se borran automáticamente tras 24 h sin actividad.</p>
         <label>Tu nombre (así te ve el cliente):</label>
         <input value={representanteNombre} onChange={(e) => setRepresentanteNombre(e.target.value)} />
         {conversaciones.length === 0 && <p className="muted">Todavía no hay conversaciones abiertas.</p>}

@@ -299,3 +299,10 @@ export interface HorarioDia {
   abre: string; // "HH:mm"
   cierra: string;
 }
+
+export interface FaqItem {
+  id: string;
+  pregunta: string;
+  respuesta: string;
+  activa: boolean;
+}

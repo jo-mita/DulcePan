@@ -8,6 +8,7 @@ import {
   ProductoAdmin,
   UsuarioAdmin,
   UsuarioSesion,
+  FaqItem,
   ChatEstado,
   Cliente,
   ConversacionResumen,
@@ -211,6 +212,8 @@ export const adminApi = {
   guardarApariencia: (a: Apariencia) => request<Apariencia>('/admin/apariencia', { method: 'PUT', body: JSON.stringify(a) }),
   negocio: () => request<Negocio>('/admin/negocio'),
   guardarNegocio: (n: Negocio) => request<Negocio>('/admin/negocio', { method: 'PUT', body: JSON.stringify(n) }),
+  faq: () => request<FaqItem[]>('/admin/faq'),
+  guardarFaq: (items: FaqItem[]) => request<FaqItem[]>('/admin/faq', { method: 'PUT', body: JSON.stringify({ items }) }),
 
   usuarios: () => request<UsuarioAdmin[]>('/admin/usuarios'),
   crearUsuario: (d: { nombreCompleto: string; nombreUsuario: string; rol: string; contrasenaTemporal: string }) =>

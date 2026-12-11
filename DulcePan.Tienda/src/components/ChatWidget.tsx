@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { almacen, tiendaApi } from '../api';
-import { AccionCarrito, ChatMensaje, EstadoChat } from '../types';
+import { AccionCarrito, ChatMensaje, EstadoChat, FaqItem } from '../types';
 
 interface Props {
   abierto: boolean;
@@ -12,7 +12,13 @@ interface Props {
   nombreNegocio: string;
 }
 
-const SUGERENCIAS = ['¿Qué tienen hoy?', '¿Dónde están y a qué hora abren?', '¿Cómo puedo pagar?', 'Hablar con una persona'];
+const SUGERENCIAS = [
+  '¿Qué tienen hoy?',
+  '¿Qué ofertas tienen?',
+  '¿Dónde están y a qué hora abren?',
+  '¿Cómo hago un pedido?',
+  'Hablar con una persona',
+];
 
 export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcciones, nombreNegocio }: Props) {
   const [conversacionId, setConversacionId] = useState<string | null>(almacen.leer<string | null>('chatId', null));
@@ -23,6 +29,13 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
   const [escribiendo, setEscribiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [noLeidos, setNoLeidos] = useState(0);
+
+  const [vista, setVista] = useState<'chat' | 'faq'>('chat');
+  const [faqs, setFaqs] = useState<FaqItem[]>([]);
+  const [faqCargado, setFaqCargado] = useState(false);
+  const [faqAbierta, setFaqAbierta] = useState<string | null>(null);
+  const [filtroFaq, setFiltroFaq] = useState('');
+
   const finRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -42,6 +55,18 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
       });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Cargar preguntas frecuentes cuando se abre el chat por primera vez
+  useEffect(() => {
+    if (!abierto || faqCargado) return;
+    tiendaApi
+      .faq()
+      .then((lista) => {
+        setFaqs(lista);
+        setFaqCargado(true);
+      })
+      .catch(() => undefined);
+  }, [abierto, faqCargado]);
+
   // Cuando atiende una persona, revisar mensajes nuevos cada 3 segundos
   useEffect(() => {
     if (!conversacionId || (estado !== 'EsperandoRepresentante' && estado !== 'ConRepresentante')) return;
@@ -54,8 +79,14 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
         });
         setEstado(c.estado);
         setRepresentante(c.representanteNombre);
-      } catch {
-        /* se reintenta */
+      } catch (err: any) {
+        if (err?.message?.includes('no encontrada')) {
+          setConversacionId(null);
+          setMensajes([]);
+          setEstado('Bot');
+          setRepresentante(null);
+          almacen.borrar('chatId');
+        }
       }
     }, 3000);
     return () => clearInterval(t);
@@ -64,18 +95,25 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
   useEffect(() => {
     if (abierto) {
       setNoLeidos(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
+      if (vista === 'chat') setTimeout(() => inputRef.current?.focus(), 50);
     }
-  }, [abierto]);
+  }, [abierto, vista]);
 
   useEffect(() => {
-    finRef.current?.scrollIntoView({ block: 'end' });
-  }, [mensajes.length, escribiendo, abierto]);
+    if (vista === 'chat') finRef.current?.scrollIntoView({ block: 'end' });
+  }, [mensajes.length, escribiendo, abierto, vista]);
+
+  const faqsFiltradas = useMemo(() => {
+    const q = filtroFaq.trim().toLowerCase();
+    if (!q) return faqs;
+    return faqs.filter((f) => f.pregunta.toLowerCase().includes(q) || f.respuesta.toLowerCase().includes(q));
+  }, [faqs, filtroFaq]);
 
   const enviar = async (contenido: string) => {
     const limpio = contenido.trim();
     if (!limpio || escribiendo) return;
     setError(null);
+    setVista('chat');
 
     if (limpio === 'Hablar con una persona' && conversacionId) {
       await pedirPersona();
@@ -108,6 +146,7 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
   };
 
   const pedirPersona = async () => {
+    setVista('chat');
     if (!conversacionId) {
       await enviar('Quiero hablar con un representante');
       return;
@@ -124,6 +163,7 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
   // Mensaje automático desde "¡Lo quiero!"
   useEffect(() => {
     if (abierto && semilla) {
+      setVista('chat');
       enviar(semilla);
       limpiarSemilla();
     }
@@ -134,7 +174,7 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
       ? `Te atiende ${representante ?? 'una persona del equipo'}`
       : estado === 'EsperandoRepresentante'
         ? 'Esperando a una persona del equipo…'
-        : 'Asistente virtual';
+        : 'Asistente virtual · se borra tras 24 h';
 
   return (
     <>
@@ -157,57 +197,133 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
             <button className="icon-btn" onClick={() => setAbierto(false)} aria-label="Minimizar chat">✕</button>
           </header>
 
-          <div className="chat-cuerpo" aria-live="polite">
-            {mensajes.length === 0 && (
-              <div className="chat-bienvenida">
-                <p>¡Hola! Pregúntame por precios, sucursales u horarios, o dime qué se te antoja y te lo pongo en el carrito.</p>
-              </div>
-            )}
-            {mensajes.map((m) => (
-              <div key={m.id} className={`msg msg-${m.autor}`}>
-                {m.autor === 'Representante' && <span className="msg-autor">{representante ?? 'Equipo DulcePan'}</span>}
-                {m.texto}
-              </div>
-            ))}
-            {escribiendo && (
-              <div className="msg msg-Bot escribiendo" aria-label="El asistente está escribiendo">
-                <span /> <span /> <span />
-              </div>
-            )}
-            <div ref={finRef} />
+          <div className="chat-tabs" role="tablist" aria-label="Secciones del chat">
+            <button
+              role="tab"
+              aria-selected={vista === 'chat'}
+              className={vista === 'chat' ? 'activa' : ''}
+              onClick={() => setVista('chat')}
+            >
+              💬 Chat
+            </button>
+            <button
+              role="tab"
+              aria-selected={vista === 'faq'}
+              className={vista === 'faq' ? 'activa' : ''}
+              onClick={() => setVista('faq')}
+            >
+              ❓ Preguntas frecuentes
+            </button>
           </div>
 
-          {mensajes.length < 2 && (
-            <div className="chat-sugerencias">
-              {SUGERENCIAS.map((s) => (
-                <button key={s} onClick={() => (s === 'Hablar con una persona' ? pedirPersona() : enviar(s))}>
-                  {s}
-                </button>
-              ))}
+          {vista === 'faq' ? (
+            <div className="chat-cuerpo chat-faq">
+              <input
+                className="chat-faq-buscar"
+                type="search"
+                value={filtroFaq}
+                onChange={(e) => setFiltroFaq(e.target.value)}
+                placeholder="Buscar una pregunta…"
+                aria-label="Buscar en preguntas frecuentes"
+              />
+              {faqsFiltradas.length === 0 ? (
+                <p className="muted">
+                  {faqs.length === 0 ? 'Cargando preguntas frecuentes…' : 'No hay preguntas que coincidan con tu búsqueda.'}
+                </p>
+              ) : (
+                <div className="faq-lista">
+                  {faqsFiltradas.map((f) => {
+                    const abierta = faqAbierta === f.id;
+                    return (
+                      <div key={f.id} className={`faq-item ${abierta ? 'abierta' : ''}`}>
+                        <button
+                          type="button"
+                          className="faq-pregunta"
+                          aria-expanded={abierta}
+                          onClick={() => setFaqAbierta(abierta ? null : f.id)}
+                        >
+                          <span>{f.pregunta}</span>
+                          <span aria-hidden="true">{abierta ? '−' : '+'}</span>
+                        </button>
+                        {abierta && (
+                          <div className="faq-respuesta">
+                            <p>{f.respuesta}</p>
+                            <button
+                              type="button"
+                              className="faq-preguntar-btn"
+                              onClick={() => enviar(f.pregunta)}
+                            >
+                              Seguir preguntando en el chat →
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <button type="button" className="chat-persona" onClick={pedirPersona}>
+                ¿No encontraste lo que buscabas? Habla con una persona
+              </button>
             </div>
-          )}
+          ) : (
+            <>
+              <div className="chat-cuerpo" aria-live="polite">
+                {mensajes.length === 0 && (
+                  <div className="chat-bienvenida">
+                    <p>
+                      ¡Hola! Pregúntame por productos, precios, ingredientes, ofertas, cómo pedir en la página, sucursales o tu código de pedido,
+                      o abre <strong>Preguntas frecuentes</strong> arriba.
+                    </p>
+                  </div>
+                )}
+                {mensajes.map((m) => (
+                  <div key={m.id} className={`msg msg-${m.autor}`}>
+                    {m.autor === 'Representante' && <span className="msg-autor">{representante ?? 'Equipo DulcePan'}</span>}
+                    {m.texto}
+                  </div>
+                ))}
+                {escribiendo && (
+                  <div className="msg msg-Bot escribiendo" aria-label="El asistente está escribiendo">
+                    <span /> <span /> <span />
+                  </div>
+                )}
+                <div ref={finRef} />
+              </div>
 
-          {error && <p className="error chat-error" role="alert">{error}</p>}
+              {mensajes.length < 2 && (
+                <div className="chat-sugerencias">
+                  {SUGERENCIAS.map((s) => (
+                    <button key={s} onClick={() => (s === 'Hablar con una persona' ? pedirPersona() : enviar(s))}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
 
-          <form
-            className="chat-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              enviar(texto);
-            }}
-          >
-            <input
-              ref={inputRef}
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              placeholder="Escribe tu mensaje…"
-              aria-label="Mensaje"
-              maxLength={1000}
-            />
-            <button className="btn" type="submit" disabled={!texto.trim() || escribiendo}>Enviar</button>
-          </form>
-          {estado === 'Bot' && mensajes.length >= 2 && (
-            <button className="chat-persona" onClick={pedirPersona}>Prefiero hablar con una persona</button>
+              {error && <p className="error chat-error" role="alert">{error}</p>}
+
+              <form
+                className="chat-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  enviar(texto);
+                }}
+              >
+                <input
+                  ref={inputRef}
+                  value={texto}
+                  onChange={(e) => setTexto(e.target.value)}
+                  placeholder="Escribe tu mensaje…"
+                  aria-label="Mensaje"
+                  maxLength={1000}
+                />
+                <button className="btn" type="submit" disabled={!texto.trim() || escribiendo}>Enviar</button>
+              </form>
+              {estado === 'Bot' && mensajes.length >= 2 && (
+                <button className="chat-persona" onClick={pedirPersona}>Prefiero hablar con una persona</button>
+              )}
+            </>
           )}
         </section>
       )}

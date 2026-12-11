@@ -95,6 +95,15 @@ public class AdminController(
     public Task<IActionResult> GuardarNegocio([FromBody] NegocioOptions req) =>
         Ejecutar(async () => Ok(await configuracion.GuardarNegocioAsync(req)));
 
+    // ---------- Preguntas frecuentes del chat ----------
+
+    [HttpGet("faq")]
+    public async Task<IActionResult> Faq() => Ok(await configuracion.ObtenerFaqAsync());
+
+    [HttpPut("faq")]
+    public Task<IActionResult> GuardarFaq([FromBody] GuardarFaqRequest req) =>
+        Ejecutar(async () => Ok(await configuracion.GuardarFaqAsync(req.Items)));
+
     // ---------- Usuarios ----------
 
     [HttpGet("usuarios")]

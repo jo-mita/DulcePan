@@ -15,6 +15,7 @@ public partial class ConfiguracionService(IDulcePanDbContext db, NegocioOptions 
 {
     private const string ClaveNegocio = "Negocio";
     private const string ClaveApariencia = "Apariencia";
+    private const string ClaveFaq = "Faq";
 
     public static readonly string[] Paletas = ["clasica", "chocolate", "pistacho", "fresa", "noche", "personalizada"];
 
@@ -81,6 +82,61 @@ public partial class ConfiguracionService(IDulcePanDbContext db, NegocioOptions 
         };
         await EscribirAsync(ClaveApariencia, limpio);
         return limpio;
+    }
+
+    // ---------------- Preguntas frecuentes del chat ----------------
+
+    private static FaqDto Faq(string id, string pregunta, string respuesta) => new(Guid.Parse(id), pregunta, respuesta, true);
+
+    /// <summary>Las que se muestran mientras el admin no haya editado la lista.</summary>
+    public static readonly List<FaqDto> FaqPorDefecto =
+    [
+        Faq("f0000001-0000-0000-0000-000000000001", "¿Cómo hago un pedido?",
+            "Elige tu sucursal en el menú, agrega los productos que quieras y toca «Tu pedido» (arriba a la derecha). Ahí escoges si lo retiras o lo recibes en casa, la forma de pago y confirmas. Te damos un código WEB-XXXXXX para seguirlo."),
+        Faq("f0000001-0000-0000-0000-000000000002", "¿Hacen delivery?",
+            "Sí, entregamos en las zonas cercanas a nuestras sucursales cuando el delivery está activo. Al elegir «Delivery» en tu pedido ves el costo del envío, el pedido mínimo y el tiempo estimado."),
+        Faq("f0000001-0000-0000-0000-000000000003", "¿Cómo puedo pagar?",
+            "En línea con tu tarjeta al hacer el pedido (en la página segura de la procesadora), o al retirar en la tienda, en efectivo o con tarjeta."),
+        Faq("f0000001-0000-0000-0000-000000000004", "¿Cómo sigo mi pedido?",
+            "Toca «Seguir mi pedido» arriba en la página y escribe tu código (WEB-XXXXXX), o escríbeme el código aquí en el chat y te digo cómo va."),
+        Faq("f0000001-0000-0000-0000-000000000005", "¿A qué hora abren y cierran?",
+            "Mira el horario semanal en la sección «Sucursales» de la página, o pregúntamelo aquí y te digo si estamos abiertos ahora."),
+        Faq("f0000001-0000-0000-0000-000000000006", "¿Puedo encargar un bizcocho para una fiesta?",
+            "¡Claro! Para pedidos grandes o personalizados toca «Hablar con una persona» en el chat: un representante te ayuda con el tamaño, el sabor y la fecha."),
+        Faq("f0000001-0000-0000-0000-000000000007", "¿Puedo cambiar o cancelar mi pedido?",
+            "Escríbenos lo antes posible por este chat con tu código de pedido y un representante revisa si todavía se puede."),
+        Faq("f0000001-0000-0000-0000-000000000008", "¿Es seguro pagar con tarjeta?",
+            "Sí. Nosotros nunca vemos los datos de tu tarjeta: el pago se hace en la página segura de la procesadora. Tampoco te los pediremos por chat."),
+        Faq("f0000001-0000-0000-0000-000000000009", "¿Cuánto tiempo se guarda esta conversación?",
+            "Las conversaciones del chat se borran automáticamente 24 horas después de la última actividad."),
+    ];
+
+    /// <summary>Todas las preguntas (activas o no) para el editor del admin.</summary>
+    public async Task<List<FaqDto>> ObtenerFaqAsync() =>
+        await LeerAsync<List<FaqDto>>(ClaveFaq) ?? FaqPorDefecto.ToList();
+
+    /// <summary>Solo las activas, para la tienda y el asistente.</summary>
+    public async Task<List<FaqDto>> ObtenerFaqActivasAsync() =>
+        (await ObtenerFaqAsync()).Where(f => f.Activa).ToList();
+
+    public async Task<List<FaqDto>> GuardarFaqAsync(List<FaqDto>? items)
+    {
+        var limpias = new List<FaqDto>();
+        foreach (var f in items ?? [])
+        {
+            var pregunta = (f.Pregunta ?? string.Empty).Trim();
+            var respuesta = (f.Respuesta ?? string.Empty).Trim();
+            if (pregunta.Length == 0 && respuesta.Length == 0) continue; // fila en blanco
+            if (pregunta.Length == 0) throw new InvalidOperationException("Una de las respuestas no tiene pregunta.");
+            if (respuesta.Length == 0) throw new InvalidOperationException($"Escribe la respuesta de «{pregunta}».");
+            if (pregunta.Length > 150) throw new InvalidOperationException("Una pregunta es demasiado larga (máximo 150 caracteres).");
+            if (respuesta.Length > 800) throw new InvalidOperationException($"La respuesta de «{pregunta}» es demasiado larga (máximo 800 caracteres).");
+            limpias.Add(new FaqDto(f.Id == Guid.Empty ? Guid.NewGuid() : f.Id, pregunta, respuesta, f.Activa));
+        }
+        if (limpias.Count > 30) throw new InvalidOperationException("Máximo 30 preguntas frecuentes.");
+
+        await EscribirAsync(ClaveFaq, limpias);
+        return limpias;
     }
 
     /// <summary>Solo se aceptan imágenes subidas al propio sistema.</summary>

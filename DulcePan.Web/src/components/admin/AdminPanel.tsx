@@ -3,6 +3,7 @@ import { Sucursal } from '../../types/dulcepan';
 import { AdminApariencia } from './AdminApariencia';
 import { AdminCategorias } from './AdminCategorias';
 import { AdminNegocio } from './AdminNegocio';
+import { AdminFaq } from './AdminFaq';
 import { AdminProductos } from './AdminProductos';
 import { AdminUsuarios } from './AdminUsuarios';
 import { AdminRepartidores } from './AdminRepartidores';
@@ -21,6 +22,7 @@ const SECCIONES = [
   { id: 'categorias', nombre: 'Categorías' },
   { id: 'apariencia', nombre: 'Apariencia de la tienda' },
   { id: 'negocio', nombre: 'Datos del negocio' },
+  { id: 'faq', nombre: 'Preguntas frecuentes' },
   { id: 'repartidores', nombre: 'Repartidores' },
   { id: 'usuarios', nombre: 'Usuarios' },
 ] as const;
@@ -50,6 +52,7 @@ export function AdminPanel({ usuarioId, sucursales, onCambioCatalogo, setMensaje
       {seccion === 'categorias' && <AdminCategorias onCambio={onCambioCatalogo} setMensaje={setMensaje} />}
       {seccion === 'apariencia' && <AdminApariencia setMensaje={setMensaje} />}
       {seccion === 'negocio' && <AdminNegocio setMensaje={setMensaje} />}
+      {seccion === 'faq' && <AdminFaq setMensaje={setMensaje} />}
       {seccion === 'repartidores' && <AdminRepartidores setMensaje={setMensaje} />}
       {seccion === 'usuarios' && <AdminUsuarios usuarioId={usuarioId} setMensaje={setMensaje} />}
     </div>

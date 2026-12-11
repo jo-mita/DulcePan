@@ -1,5 +1,6 @@
 import InventarioPorSucursal from './components/InventarioPorSucursal';
 import BuscadorProducto from './components/BuscadorProducto';
+import { BotonTema } from './components/BotonTema';
 import { useCallback, useEffect, useState } from 'react';
 import { dulcePanApi, urlImagen } from './api/client';
 import { ChatClientes } from './components/ChatClientes';
@@ -303,6 +304,8 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
           >
             🔄 Sincronizar ({pendientesSync})
           </button>
+
+          <BotonTema />
 
           <div className="usuario-menu">
             <span className="usuario-nombre">

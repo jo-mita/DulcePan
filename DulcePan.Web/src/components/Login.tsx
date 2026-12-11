@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { authApi } from '../api/client';
 import { UsuarioSesion } from '../types/dulcepan';
+import { BotonTema } from './BotonTema';
 
 export function Login({ onEntrar }: { onEntrar: (u: UsuarioSesion) => void }) {
   const [usuario, setUsuario] = useState('');
@@ -25,6 +26,7 @@ export function Login({ onEntrar }: { onEntrar: (u: UsuarioSesion) => void }) {
 
   return (
     <div className="login-fondo">
+      <BotonTema flotante />
       <form className="login-tarjeta" onSubmit={entrar}>
         <div className="login-marca">🥐</div>
         <h1>DulcePan</h1>

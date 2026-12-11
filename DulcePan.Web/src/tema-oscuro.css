@@ -1,0 +1,192 @@
+/* =====================================================================
+   Modo oscuro de DulcePan. Se importa en main.tsx DESPUÉS de App.css.
+   El tema se activa con <html data-tema="oscuro"> (ver src/tema.ts).
+   ===================================================================== */
+
+/* ---------- Botón de tema (ambos modos) ---------- */
+.btn-tema { font-size: 1.05rem; line-height: 1; padding: 0.35rem 0.6rem; }
+.btn-tema-flotante { position: fixed; top: 1rem; right: 1rem; z-index: 60; width: 2.6rem; height: 2.6rem; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+
+/* ---------- Variables ---------- */
+:root[data-tema='claro'] { color-scheme: light; }
+/* Nota: --primary-dark se usa en App.css como COLOR DE TEXTO (títulos, precios, chips) y como fondo
+   (navbar, pestañas activas). En oscuro es un tono claro y los fondos se redefinen más abajo. */
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --primary: #e5a65e;
+  --primary-btn: #a9692a;
+  --primary-dark: #f0c48a;
+  --bg: #1a1411;
+  --card: #261e18;
+  --text: #f1e6da;
+  --border: #4a3a2e;
+  --ok: #3f8a3d;
+  --danger: #b23e34;
+  --suave: #bfa896;
+  --seleccion: #3b2d22;
+
+  /* variables propias de este archivo */
+  --t-elevado: #2f251d;      /* fondos de tarjetas internas, chips, botones secundarios */
+  --t-elevado-2: #3b2d22;    /* seleccionado / hover */
+  --t-campo: #1d1713;        /* campos de formulario */
+  --t-campo-borde: #5c4838;
+  --t-muted: #ab9a8c;
+  --t-aviso: #4a3a14;
+  --t-marca: #5a3a22;        /* fondo marrón con texto blanco */
+}
+
+:root[data-tema='oscuro'] body { background: var(--bg); color: var(--text); }
+:root[data-tema='oscuro'] a:not([class]) { color: #f0b36e; }
+:root[data-tema='oscuro'] hr { border-color: var(--border); }
+
+/* ---------- Barra superior y pestañas ---------- */
+:root[data-tema='oscuro'] .navbar { background: #3d2514; color: #fff; border-bottom: 1px solid #5a3a22; }
+:root[data-tema='oscuro'] .tabs { background: var(--card); border-bottom-color: var(--border); }
+:root[data-tema='oscuro'] .tab-btn { color: var(--text); }
+:root[data-tema='oscuro'] .tab-btn:hover { background: var(--t-elevado-2); }
+:root[data-tema='oscuro'] .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ---------- Tarjetas y productos ---------- */
+:root[data-tema='oscuro'] .card { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+:root[data-tema='oscuro'] .product-card { background: var(--t-elevado); }
+:root[data-tema='oscuro'] .product-foto { background: var(--t-elevado-2); }
+:root[data-tema='oscuro'] .factura-card { background: var(--card); }
+
+/* ---------- Tablas ---------- */
+:root[data-tema='oscuro'] th { background: var(--seleccion); color: var(--primary-dark); }
+:root[data-tema='oscuro'] td { color: var(--text); }
+:root[data-tema='oscuro'] .tabla-admin th { color: var(--t-muted); background: transparent; }
+:root[data-tema='oscuro'] tr.fila-activa td { background: var(--t-elevado-2); }
+:root[data-tema='oscuro'] .tabla-horario th,
+:root[data-tema='oscuro'] .tabla-horario td { border-bottom-color: #3a2d23; }
+:root[data-tema='oscuro'] .tabla-horario thead th { color: var(--t-muted); background: transparent; }
+:root[data-tema='oscuro'] .tabla-horario tbody th { color: var(--text); background: transparent; }
+:root[data-tema='oscuro'] .inv-categoria td { background: #3a2d23; color: #f0d6b4; }
+:root[data-tema='oscuro'] .inv-codigo,
+:root[data-tema='oscuro'] .inv-vacio { color: var(--t-muted); }
+
+/* ---------- Formularios ---------- */
+:root[data-tema='oscuro'] input,
+:root[data-tema='oscuro'] select,
+:root[data-tema='oscuro'] textarea {
+  background: var(--t-campo);
+  color: var(--text);
+  border: 1px solid var(--t-campo-borde);
+}
+:root[data-tema='oscuro'] input[type='checkbox'],
+:root[data-tema='oscuro'] input[type='radio'],
+:root[data-tema='oscuro'] input[type='color'] { background: transparent; }
+:root[data-tema='oscuro'] input:focus,
+:root[data-tema='oscuro'] select:focus,
+:root[data-tema='oscuro'] textarea:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
+:root[data-tema='oscuro'] input::placeholder,
+:root[data-tema='oscuro'] textarea::placeholder { color: #8d7d70; opacity: 1; }
+:root[data-tema='oscuro'] input:disabled,
+:root[data-tema='oscuro'] select:disabled,
+:root[data-tema='oscuro'] textarea:disabled { background: #2a221c; color: var(--t-muted); }
+:root[data-tema='oscuro'] option { background: var(--t-campo); color: var(--text); }
+:root[data-tema='oscuro'] .interruptor { background: #5c4a3c; }
+:root[data-tema='oscuro'] .interruptor.on { background: #059669; }
+
+/* ---------- Botones ---------- */
+:root[data-tema='oscuro'] .btn-secundario { background: transparent; color: var(--primary); border-color: var(--primary); }
+:root[data-tema='oscuro'] .btn-link { color: var(--primary); }
+:root[data-tema='oscuro'] .confirmar { color: #fca5a5; }
+:root[data-tema='oscuro'] .orden-botones button { color: var(--t-muted); }
+:root[data-tema='oscuro'] .btn-nav { color: #fff; }
+
+/* ---------- Texto atenuado ---------- */
+:root[data-tema='oscuro'] .muted,
+:root[data-tema='oscuro'] .empty,
+:root[data-tema='oscuro'] .chat-item-ultimo { color: var(--t-muted); }
+:root[data-tema='oscuro'] .login-fondo > .muted { color: #d9c3ae; }
+:root[data-tema='oscuro'] .texto-ahorro { color: #86d683; }
+:root[data-tema='oscuro'] .texto-descuento { color: #f58a80; }
+
+/* Colores fijos escritos en línea en los componentes (style={{ color: ... }}) */
+:root[data-tema='oscuro'] [style*='#64748b'],
+:root[data-tema='oscuro'] [style*='rgb(100, 116, 139)'] { color: var(--t-muted) !important; }
+:root[data-tema='oscuro'] [style*='#dc2626'],
+:root[data-tema='oscuro'] [style*='rgb(220, 38, 38)'] { color: #f87171 !important; }
+:root[data-tema='oscuro'] [style*='#059669'],
+:root[data-tema='oscuro'] [style*='rgb(5, 150, 105)'] { color: #34d399 !important; }
+
+/* ---------- Insignias y alertas ---------- */
+:root[data-tema='oscuro'] .badge-ok { background: #16442e; color: #a7f3d0; }
+:root[data-tema='oscuro'] .badge-pending { background: #4a3510; color: #fcd34d; }
+:root[data-tema='oscuro'] .badge-danger { background: #4d1f1f; color: #fecaca; }
+:root[data-tema='oscuro'] .alert { background: #4d1f1f; color: #fecaca; }
+:root[data-tema='oscuro'] .alert-success { background: #16442e; color: #a7f3d0; }
+:root[data-tema='oscuro'] .estado-badge-Nuevo { background: #4d1f1f; color: #fecaca; }
+:root[data-tema='oscuro'] .estado-badge-EnPreparacion { background: #4a3510; color: #fcd34d; }
+:root[data-tema='oscuro'] .estado-badge-Listo { background: #16442e; color: #a7f3d0; }
+:root[data-tema='oscuro'] .estado-badge-EnCamino { background: #1e3a6b; color: #bfdbfe; }
+:root[data-tema='oscuro'] .estado-badge-Entregado,
+:root[data-tema='oscuro'] .estado-badge-Cancelado { background: #3a424f; color: #e2e8f0; }
+:root[data-tema='oscuro'] .miniatura-vacia { background: var(--t-aviso); }
+
+/* ---------- Pedidos ---------- */
+:root[data-tema='oscuro'] .pedido-nota { background: var(--t-aviso); color: var(--text); }
+:root[data-tema='oscuro'] .pedido-cliente a { color: var(--primary); }
+
+/* ---------- Chat ---------- */
+:root[data-tema='oscuro'] .chat-item { background: var(--t-elevado); color: var(--text); }
+:root[data-tema='oscuro'] .chat-item.activa { background: var(--t-elevado-2); border-color: var(--primary); }
+:root[data-tema='oscuro'] .burbuja-Cliente { background: #3a3129; color: var(--text); }
+:root[data-tema='oscuro'] .burbuja-Bot { background: var(--t-aviso); color: #fde9b0; }
+:root[data-tema='oscuro'] .burbuja-Representante { background: #8a4a1a; color: #fff; }
+:root[data-tema='oscuro'] .burbuja-Sistema { color: var(--t-muted); background: transparent; }
+
+/* ---------- Inicio de sesión ---------- */
+:root[data-tema='oscuro'] .login-fondo { background: linear-gradient(160deg, #3a1d0a, #100a07); }
+:root[data-tema='oscuro'] .login-tarjeta { background: var(--card); color: var(--text); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); border: 1px solid var(--border); }
+:root[data-tema='oscuro'] .login-tarjeta h1 { color: var(--primary-dark); }
+
+/* ---------- Administración ---------- */
+:root[data-tema='oscuro'] .admin-secciones button { background: var(--t-elevado); color: var(--text); border-color: var(--border); }
+:root[data-tema='oscuro'] .admin-secciones button:hover { background: var(--t-elevado-2); }
+:root[data-tema='oscuro'] .admin-secciones button.activa { background: var(--t-marca); color: #fff; border-color: var(--primary); }
+:root[data-tema='oscuro'] .foto-vacia { background: var(--t-elevado); color: #8d7d70; }
+:root[data-tema='oscuro'] .iconos button { background: var(--t-elevado); color: var(--text); border-color: var(--border); }
+:root[data-tema='oscuro'] .iconos button.activo { background: var(--t-aviso); border-color: var(--primary); }
+:root[data-tema='oscuro'] .paletas button { background: var(--t-elevado); color: var(--text); border-color: var(--border); }
+:root[data-tema='oscuro'] .paletas button.activa { background: var(--t-elevado-2); border-color: var(--primary); }
+:root[data-tema='oscuro'] .muestras i { border-color: rgba(255, 255, 255, 0.25); }
+
+/* ---------- Modales (incluye PagoModal) ---------- */
+:root[data-tema='oscuro'] .modal-fondo { background: rgba(0, 0, 0, 0.7); }
+:root[data-tema='oscuro'] .modal-panel { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+:root[data-tema='oscuro'] .pago-apple { background: var(--t-elevado); color: var(--text); }
+
+/* ---------- Chips y filtros del POS ---------- */
+:root[data-tema='oscuro'] .chip { background: var(--t-elevado); color: var(--primary-dark); border-color: var(--border); }
+:root[data-tema='oscuro'] .chip:hover { background: var(--t-elevado-2); }
+:root[data-tema='oscuro'] .chip.activa { background: var(--t-marca); border-color: var(--primary); color: #fff; }
+
+/* ---------- Inventario ---------- */
+:root[data-tema='oscuro'] .inv-resumen-tarjeta { background: var(--t-elevado); border-color: var(--border); color: var(--text); }
+:root[data-tema='oscuro'] .inv-resumen-tarjeta span:not(.badge) { color: #c9b8a8; }
+:root[data-tema='oscuro'] .inv-resumen-tarjeta.activa { background: var(--t-elevado-2); border-color: var(--primary); }
+:root[data-tema='oscuro'] .inv-pestanas { background: #35291f; }
+:root[data-tema='oscuro'] .inv-pestanas button { color: #d9c3ae; }
+:root[data-tema='oscuro'] .inv-pestanas button.activa { background: #a9692a; color: #fff; }
+:root[data-tema='oscuro'] .inv-grupo h4 { background: var(--t-marca); color: #fff; }
+
+/* ---------- Datos del negocio ---------- */
+:root[data-tema='oscuro'] .negocio-bloque { border-top-color: var(--border); }
+:root[data-tema='oscuro'] .negocio-bloque h4,
+:root[data-tema='oscuro'] .pd-subtitulo { color: var(--primary-dark); }
+:root[data-tema='oscuro'] .estado-opcion { background: var(--t-elevado); border-color: var(--border); color: var(--text); }
+:root[data-tema='oscuro'] .estado-opcion span { color: #c9b8a8; }
+:root[data-tema='oscuro'] .estado-opcion.activa { background: var(--t-elevado-2); border-color: var(--primary); box-shadow: 0 0 0 3px rgba(229, 166, 94, 0.2); }
+:root[data-tema='oscuro'] .estado-opcion.estado-cerrado.activa { background: #4d1f1f; border-color: #f07167; }
+:root[data-tema='oscuro'] .estado-opcion.estado-abierto.activa { background: #16442e; border-color: #4ade80; }
+
+/* ---------- Pedidos a domicilio y buscador ---------- */
+:root[data-tema='oscuro'] .pd-resultados { border-color: var(--border); }
+:root[data-tema='oscuro'] .pd-resultados li { border-top-color: #3a2d23; }
+:root[data-tema='oscuro'] .buscador-producto-lista { background: var(--card); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
+
+/* ---------- Preguntas frecuentes (Admin) ---------- */
+:root[data-tema='oscuro'] .faq-admin-item { background: var(--t-elevado); border-color: var(--border); }
+:root[data-tema='oscuro'] .faq-admin-check { color: var(--text); }

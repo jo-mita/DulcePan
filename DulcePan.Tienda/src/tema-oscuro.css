@@ -1,0 +1,139 @@
+/* DulcePan — modo oscuro de la tienda.
+   Se activa con <html data-tema="oscuro"> (ver src/tema.ts). Se importa DESPUÉS de styles.css.
+
+   Sobre las paletas del admin (src/paletas.ts): aplicarApariencia fija en línea --corteza, --azulejo,
+   --mantequilla, etc. y el estilo en línea le gana al CSS. Por eso aquí NO se redefinen esas variables:
+   --corteza sigue siendo el "marrón oscuro" de la paleta, que es lo que necesitan los fondos oscuros
+   (pie, horario, aviso, chat-lanzador) y el texto sobre las etiquetas amarillas.
+   El texto general pasa a una variable nueva, --texto (clara), y el azulejo usado como color de texto
+   sobre fondo oscuro pasa a --azulejo-claro, derivado de la paleta con color-mix. */
+
+/* El botón del tema vive en la barra en ambos modos, por eso sus estilos van fuera del selector oscuro. */
+.tema-btn {
+  display: grid; place-items: center; flex: none;
+  width: 2.6rem; height: 2.6rem; padding: 0; margin-right: -1rem;
+  border: 2px solid var(--corteza); background: var(--masa); border-radius: 50%;
+  font-size: 1.15rem; line-height: 1; cursor: pointer;
+}
+.tema-btn:hover { background: var(--harina); }
+@media (max-width: 760px) {
+  .tema-btn { margin-left: auto; margin-right: 0; }
+  .tema-btn + .carrito-btn { margin-left: 0; }
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+
+  --masa: #17120f;          /* fondo */
+  --harina: #211a15;        /* fondos suaves */
+  --linea: #3b3027;
+  --gris-corteza: #bcab9d;  /* texto secundario */
+  --error: #ff9188;
+
+  --texto: #f3e9df;         /* texto principal */
+  --azulejo-claro: color-mix(in srgb, var(--azulejo) 55%, #fff); /* azulejo legible como texto/borde sobre oscuro */
+  --tinte: color-mix(in srgb, var(--azulejo-claro) 18%, transparent);
+  --superficie: #2a211b;    /* tarjetas y burbujas sobre --masa/--harina */
+  --borde-fuerte: #8c7a6a;
+  --amarillo-tinte: rgba(255, 212, 71, 0.15);
+  --rojo-tinte: rgba(255, 120, 108, 0.15);
+}
+
+:root[data-tema='oscuro'] body { color: var(--texto); }
+:root[data-tema='oscuro'] ::placeholder { color: var(--gris-corteza); opacity: 0.8; }
+
+/* ---------- Botones ---------- */
+:root[data-tema='oscuro'] .btn-claro { color: var(--texto); }
+:root[data-tema='oscuro'] .btn-texto { color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .icon-btn:hover { background: rgba(255, 255, 255, 0.1); }
+:root[data-tema='oscuro'] .saltar { color: var(--corteza); }
+
+/* ---------- Barra superior ---------- */
+:root[data-tema='oscuro'] .barra-nav a:hover,
+:root[data-tema='oscuro'] .link-btn:hover { color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .carrito-btn,
+:root[data-tema='oscuro'] .tema-btn { border-color: var(--borde-fuerte); }
+:root[data-tema='oscuro'] .carrito-contador { border-color: var(--masa); }
+
+/* ---------- Menú ---------- */
+:root[data-tema='oscuro'] .selector-sucursal button { border-color: var(--linea); }
+:root[data-tema='oscuro'] .selector-sucursal button:hover:not(.activo) { border-color: var(--azulejo-claro); }
+/* antes: fondo --corteza + texto blanco; sobre fondo oscuro no se distinguiría */
+:root[data-tema='oscuro'] .categorias button { background: var(--superficie); }
+:root[data-tema='oscuro'] .categorias button.activa { background: var(--mantequilla); color: var(--corteza); }
+
+:root[data-tema='oscuro'] .estante-productos { border-bottom-color: #7a5a3a; box-shadow: 0 6px 0 -2px #4f3a26; }
+:root[data-tema='oscuro'] .producto { background: var(--harina); }
+:root[data-tema='oscuro'] .producto-foto { background: var(--linea); }
+:root[data-tema='oscuro'] .producto-icono { background: rgba(246, 181, 198, 0.2); }
+:root[data-tema='oscuro'] .precio-tag,
+:root[data-tema='oscuro'] .codigo-grande { color: var(--corteza); } /* texto oscuro sobre la etiqueta amarilla */
+:root[data-tema='oscuro'] .producto.agotado .precio-tag { color: var(--texto); }
+
+:root[data-tema='oscuro'] .cantidad { border-color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .cantidad button { color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .cantidad button:hover:not(:disabled) { background: var(--tinte); }
+
+:root[data-tema='oscuro'] .error-carga { background: var(--rojo-tinte); }
+
+/* ---------- Sucursales y horario ---------- */
+:root[data-tema='oscuro'] .sucursales li a,
+:root[data-tema='oscuro'] .envio-gratis { color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .sucursales li { border-top-color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .horario-tarjeta { border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+
+/* ---------- Pie ---------- */
+:root[data-tema='oscuro'] .pie { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+
+/* ---------- Carrito ---------- */
+:root[data-tema='oscuro'] .velo { background: rgba(0, 0, 0, 0.6); }
+:root[data-tema='oscuro'] .carrito { box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55); border-left: 1px solid var(--linea); }
+:root[data-tema='oscuro'] input,
+:root[data-tema='oscuro'] select,
+:root[data-tema='oscuro'] textarea { background: var(--harina); }
+:root[data-tema='oscuro'] input:focus,
+:root[data-tema='oscuro'] select:focus,
+:root[data-tema='oscuro'] textarea:focus { border-color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] input[aria-invalid='true'] { border-color: var(--error); }
+:root[data-tema='oscuro'] .opcion-pago.activa { background: var(--tinte); border-color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .opcion-pago input { accent-color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .nota-prueba,
+:root[data-tema='oscuro'] .nota-envio { background: var(--amarillo-tinte); }
+:root[data-tema='oscuro'] .banner-delivery { background: var(--tinte); border-color: var(--azulejo-claro); }
+
+/* ---------- Ventanas ---------- */
+:root[data-tema='oscuro'] .modal-fondo { background: rgba(0, 0, 0, 0.7); }
+:root[data-tema='oscuro'] .modal { border: 1px solid var(--linea); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+:root[data-tema='oscuro'] .pago { border-top: 8px solid var(--azulejo); }
+:root[data-tema='oscuro'] .pago-candado { background: var(--tinte); }
+:root[data-tema='oscuro'] .pago-total { background: var(--superficie); }
+:root[data-tema='oscuro'] .marca-tarjeta { color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .pago-rechazo { background: var(--rojo-tinte); }
+:root[data-tema='oscuro'] .pasos li.hecho,
+:root[data-tema='oscuro'] .pasos li.actual { color: var(--texto); }
+:root[data-tema='oscuro'] .pasos li.actual::before { color: var(--corteza); }
+:root[data-tema='oscuro'] .pasos li.hecho::before { color: #fff; }
+
+/* ---------- Aviso (toast) ---------- */
+:root[data-tema='oscuro'] .aviso { border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+:root[data-tema='oscuro'] .aviso button { color: var(--corteza); }
+
+/* ---------- Chat ---------- */
+:root[data-tema='oscuro'] .chat-lanzador { border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+:root[data-tema='oscuro'] .chat-panel { border: 1px solid var(--linea); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); }
+:root[data-tema='oscuro'] .chat-bienvenida,
+:root[data-tema='oscuro'] .msg-Bot { background: var(--superficie); }
+:root[data-tema='oscuro'] .msg-Representante { background: var(--amarillo-tinte); box-shadow: inset 0 0 0 1px rgba(255, 212, 71, 0.3); }
+:root[data-tema='oscuro'] .chat-sugerencias button { background: var(--masa); border-color: var(--azulejo-claro); color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .chat-form input { background: var(--masa); }
+:root[data-tema='oscuro'] .chat-persona { color: var(--gris-corteza); }
+:root[data-tema='oscuro'] .chat-tabs { background: var(--masa); border-bottom-color: var(--linea); }
+:root[data-tema='oscuro'] .chat-tabs button { color: var(--gris-corteza); }
+:root[data-tema='oscuro'] .chat-tabs button.activa { color: var(--azulejo-claro); border-bottom-color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .chat-faq-buscar { background: #140f0c; color: var(--texto); border-color: var(--linea); }
+:root[data-tema='oscuro'] .faq-item { background: var(--masa); border-color: var(--linea); }
+:root[data-tema='oscuro'] .faq-item.abierta { border-color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .faq-pregunta { color: var(--texto); }
+:root[data-tema='oscuro'] .faq-pregunta span:last-child,
+:root[data-tema='oscuro'] .faq-preguntar-btn { color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .faq-respuesta { color: var(--gris-corteza); }

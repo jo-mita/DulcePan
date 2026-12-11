@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { EstadoTienda, HorarioSemana } from './components/Horario';
 import { almacen, rd, tiendaApi, urlImagen } from './api';
+import { BotonTema } from './components/BotonTema';
 import { Carrito } from './components/Carrito';
 import { ChatWidget } from './components/ChatWidget';
 import { EstadoPedido } from './components/EstadoPedido';
@@ -162,6 +163,7 @@ export function App() {
           <a href="#sucursales">Sucursales</a>
           <button className="link-btn" onClick={() => setEstadoVisible({ pedido: null, nuevo: false })}>Seguir mi pedido</button>
         </nav>
+        <BotonTema />
         <button className="carrito-btn" onClick={() => setCarritoAbierto(true)} aria-label={`Ver pedido, ${unidades} artículos`}>
           <span aria-hidden="true">🛍️</span>
           <span className="carrito-btn-texto">{unidades > 0 ? rd(total) : 'Tu pedido'}</span>

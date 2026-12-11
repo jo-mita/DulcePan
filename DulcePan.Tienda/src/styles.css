@@ -394,6 +394,19 @@ input[aria-invalid='true'] { border-color: var(--error); }
 .chat-form { display: flex; gap: 0.5rem; padding: 0.75rem; background: var(--harina); }
 .chat-form input { border-radius: 999px; }
 .chat-persona { border: none; background: var(--harina); color: var(--gris-corteza); font-size: 0.85rem; text-decoration: underline; padding: 0 0 0.75rem; cursor: pointer; }
+.chat-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--linea); background: var(--masa); }
+.chat-tabs button { border: none; background: transparent; padding: 0.55rem 0.5rem; font-size: 0.88rem; font-weight: 600; color: var(--gris-corteza); cursor: pointer; border-bottom: 2.5px solid transparent; }
+.chat-tabs button.activa { color: var(--azulejo); border-bottom-color: var(--azulejo); }
+.chat-faq { gap: 0.65rem; }
+.chat-faq-buscar { padding: 0.5rem 0.85rem; border: 1.5px solid var(--linea); border-radius: 999px; background: var(--masa); font-size: 0.9rem; width: 100%; }
+.faq-lista { display: grid; gap: 0.45rem; }
+.faq-item { background: var(--masa); border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; }
+.faq-item.abierta { border-color: var(--azulejo); }
+.faq-pregunta { width: 100%; border: none; background: transparent; padding: 0.65rem 0.85rem; text-align: left; font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; cursor: pointer; }
+.faq-pregunta span:last-child { color: var(--azulejo); font-size: 1.1rem; flex: none; }
+.faq-respuesta { padding: 0 0.85rem 0.75rem; font-size: 0.88rem; color: var(--gris-corteza); display: grid; gap: 0.45rem; }
+.faq-respuesta p { white-space: pre-wrap; }
+.faq-preguntar-btn { justify-self: start; border: none; background: none; padding: 0; color: var(--azulejo); font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
 
 /* ---------- Celular ---------- */
 @media (max-width: 760px) {

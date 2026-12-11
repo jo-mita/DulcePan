@@ -117,3 +117,10 @@ export interface AccionCarrito {
   precio: number;
   cantidad: number;
 }
+
+export interface FaqItem {
+  id: string;
+  pregunta: string;
+  respuesta: string;
+  activa: boolean;
+}

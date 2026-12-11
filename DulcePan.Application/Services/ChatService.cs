@@ -14,15 +14,20 @@ public class ChatService(
     IDulcePanDbContext db,
     IAsistenteVirtual asistente,
     CatalogoTiendaService catalogo,
-    PedidoService pedidos)
+    PedidoService pedidos,
+    ConfiguracionService configuracion)
 {
     private const int MaxLargoMensaje = 1000;
     private const int MensajesDeHistorial = 20;
+    private static readonly TimeSpan RetencionChat = TimeSpan.FromHours(24);
+    private static readonly SemaphoreSlim LimpiezaLock = new(1, 1);
+    private static DateTime _ultimaLimpiezaUtc = DateTime.MinValue;
 
     // ---------------- Cliente (tienda web) ----------------
 
     public async Task<ChatRespuestaDto> EnviarMensajeClienteAsync(ChatEnviarRequest req)
     {
+        await PurgarSiTocaAsync();
         var texto = (req.Mensaje ?? string.Empty).Trim();
         if (texto.Length == 0)
             throw new InvalidOperationException("Escribe un mensaje.");
@@ -72,7 +77,8 @@ public class ChatService(
                 await catalogo.ObtenerNegocioAsync(),
                 await catalogo.ObtenerSucursalesAsync(),
                 await catalogo.ObtenerProductosAsync(null),
-                codigo => pedidos.ObtenerPorCodigoAsync(codigo));
+                codigo => pedidos.ObtenerPorCodigoAsync(codigo),
+                await configuracion.ObtenerFaqActivasAsync());
 
             var respuesta = await asistente.ResponderAsync(historial, contexto);
 
@@ -102,6 +108,7 @@ public class ChatService(
 
     public async Task<ChatEstadoDto?> ObtenerConversacionAsync(Guid id)
     {
+        await PurgarSiTocaAsync();
         var conv = await db.ChatConversaciones.FirstOrDefaultAsync(c => c.Id == id);
         if (conv is null) return null;
 
@@ -136,6 +143,7 @@ public class ChatService(
 
     public async Task<List<ConversacionResumenDto>> ListarAsync(bool incluirCerradas)
     {
+        await PurgarSiTocaAsync();
         var query = db.ChatConversaciones.AsQueryable();
         if (!incluirCerradas)
             query = query.Where(c => c.Estado != EstadosChat.Cerrada);
@@ -224,6 +232,49 @@ public class ChatService(
         conv.UltimoMensajeUtc = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return (await ObtenerConversacionAsync(id))!;
+    }
+
+    // ---------------- Limpieza automática (24 h) ----------------
+
+    /// <summary>Borra conversaciones (y sus mensajes) que lleven más de 24 horas sin actividad.</summary>
+    public Task<int> PurgarExpiradasAsync(CancellationToken ct = default) =>
+        PurgarInternoAsync(forzar: true, ct);
+
+    private Task PurgarSiTocaAsync() => PurgarInternoAsync(forzar: false, CancellationToken.None);
+
+    private async Task<int> PurgarInternoAsync(bool forzar, CancellationToken ct)
+    {
+        if (!forzar && DateTime.UtcNow - _ultimaLimpiezaUtc < TimeSpan.FromMinutes(1))
+            return 0;
+
+        await LimpiezaLock.WaitAsync(ct);
+        try
+        {
+            if (!forzar && DateTime.UtcNow - _ultimaLimpiezaUtc < TimeSpan.FromMinutes(1))
+                return 0;
+
+            var limite = DateTime.UtcNow - RetencionChat;
+            var expiradas = await db.ChatConversaciones
+                .Where(c => c.UltimoMensajeUtc < limite)
+                .ToListAsync(ct);
+
+            _ultimaLimpiezaUtc = DateTime.UtcNow;
+            if (expiradas.Count == 0) return 0;
+
+            var ids = expiradas.Select(c => c.Id).ToList();
+            var mensajes = await db.ChatMensajes
+                .Where(m => ids.Contains(m.ChatConversacionId))
+                .ToListAsync(ct);
+
+            db.ChatMensajes.RemoveRange(mensajes);
+            db.ChatConversaciones.RemoveRange(expiradas);
+            await db.SaveChangesAsync(ct);
+            return expiradas.Count;
+        }
+        finally
+        {
+            LimpiezaLock.Release();
+        }
     }
 
     // ---------------- Ayudantes ----------------
