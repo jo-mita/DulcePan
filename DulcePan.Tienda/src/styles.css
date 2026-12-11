@@ -342,6 +342,8 @@ textarea { resize: vertical; }
 .error-campo { color: var(--error); font-size: 0.85rem; font-weight: 600; }
 input[aria-invalid='true'] { border-color: var(--error); }
 .pago-rechazo { display: grid; gap: 0.6rem; background: #fdecea; color: var(--error); border-radius: 12px; padding: 0.85rem 1rem; }
+.pago-acciones { display: grid; grid-template-columns: auto 1fr; gap: 0.65rem; align-items: stretch; }
+@media (max-width: 440px) { .pago-acciones { grid-template-columns: 1fr; } }
 .pago-prueba { font-size: 0.82rem; color: var(--gris-corteza); text-align: center; }
 .buscar-pedido { display: flex; gap: 0.5rem; }
 .buscar-pedido input { text-transform: uppercase; letter-spacing: 0.06em; }

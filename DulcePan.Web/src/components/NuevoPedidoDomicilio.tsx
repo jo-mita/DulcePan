@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { dulcePanApi } from '../api/client';
+import { normalizarTexto } from '../lib/texto';
 import { InventarioItem, NuevoPedidoDomicilio as Datos, Sucursal } from '../types/dulcepan';
 
 interface Props {
@@ -32,9 +33,9 @@ export function NuevoPedidoDomicilio({ sucursales, sucursalInicial, inventario, 
     () => inventario.filter((i) => i.sucursalId === sucursalId).sort((a, b) => a.productoNombre.localeCompare(b.productoNombre)),
     [inventario, sucursalId],
   );
-  const texto = buscar.trim().toLowerCase();
+  const texto = normalizarTexto(buscar.trim());
   const resultados = texto
-    ? deLaSucursal.filter((i) => i.productoNombre.toLowerCase().includes(texto) || i.productoCodigo.toLowerCase().includes(texto)).slice(0, 8)
+    ? deLaSucursal.filter((i) => normalizarTexto(`${i.productoNombre} ${i.productoCodigo}`).includes(texto)).slice(0, 8)
     : [];
 
   const elegidos = deLaSucursal.filter((i) => items[i.productoId] > 0);

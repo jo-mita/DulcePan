@@ -187,6 +187,25 @@ public class PedidoService(
         return MapearPedido(pedido);
     }
 
+    /// <summary>Si el cliente cancela el pago en línea antes de completarlo, se cancela el pedido pendiente para liberar el inventario.</summary>
+    public async Task<PedidoDto> CancelarPagoEnLineaAsync(string codigo)
+    {
+        var pedido = await BuscarPorCodigoAsync(codigo)
+            ?? throw new KeyNotFoundException("No encontramos ese pedido.");
+
+        if (pedido.Estado == EstadosPedido.Cancelado)
+            return MapearPedido(pedido);
+        if (pedido.EstadoPago == EstadosPagoPedido.Pagado || pedido.VentaId != null)
+            throw new InvalidOperationException("Este pedido ya fue pagado y no se puede cancelar desde aquí.");
+        if (pedido.Estado != EstadosPedido.Nuevo)
+            throw new InvalidOperationException("Este pedido ya está en preparación.");
+
+        pedido.Estado = EstadosPedido.Cancelado;
+        pedido.ActualizadoUtc = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return MapearPedido(pedido);
+    }
+
     // ---------------- Personal (POS) ----------------
 
     public async Task<List<PedidoDto>> ListarAsync(Guid? sucursalId, bool incluirCerrados)

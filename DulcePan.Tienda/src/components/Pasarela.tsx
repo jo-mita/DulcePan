@@ -6,6 +6,7 @@ interface Props {
   pedido: Pedido;
   esPrueba: boolean;
   onTerminar: (pedido: Pedido) => void;
+  onCancelar: (pedido: Pedido) => void;
 }
 
 /*
@@ -53,7 +54,7 @@ function formatearNumero(digitos: string, marca: Marca) {
   return digitos.match(/.{1,4}/g)?.join(' ') ?? '';
 }
 
-export function Pasarela({ pedido, esPrueba, onTerminar }: Props) {
+export function Pasarela({ pedido, esPrueba, onTerminar, onCancelar }: Props) {
   const [titular, setTitular] = useState(pedido.clienteNombre);
   const [numero, setNumero] = useState(''); // solo dígitos
   const [vence, setVence] = useState('');
@@ -113,6 +114,21 @@ export function Pasarela({ pedido, esPrueba, onTerminar }: Props) {
     setProcesando(true);
     try {
       onTerminar(await tiendaApi.pagarEnTienda(pedido.codigo));
+    } catch (err: any) {
+      setErrorGeneral(err.message);
+    } finally {
+      setProcesando(false);
+    }
+  };
+
+  const cancelarPago = async () => {
+    setErrorGeneral(null);
+    setProcesando(true);
+    try {
+      const cancelado = await tiendaApi.cancelarPago(pedido.codigo);
+      setNumero('');
+      setCvv('');
+      onCancelar(cancelado);
     } catch (err: any) {
       setErrorGeneral(err.message);
     } finally {
@@ -201,9 +217,14 @@ export function Pasarela({ pedido, esPrueba, onTerminar }: Props) {
         )}
         {errorGeneral && <p className="error" role="alert">{errorGeneral}</p>}
 
-        <button className="btn btn-grande" type="submit" disabled={procesando}>
-          {procesando ? 'Procesando pago…' : `Pagar ${rd(pedido.total)}`}
-        </button>
+        <div className="pago-acciones">
+          <button type="button" className="btn btn-claro" disabled={procesando} onClick={cancelarPago}>
+            Cancelar pago
+          </button>
+          <button className="btn btn-grande" type="submit" disabled={procesando}>
+            {procesando ? 'Procesando pago…' : `Pagar ${rd(pedido.total)}`}
+          </button>
+        </div>
 
         {esPrueba && (
           <p className="pago-prueba">

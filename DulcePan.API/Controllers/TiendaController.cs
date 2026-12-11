@@ -57,6 +57,10 @@ public class TiendaController(
     public Task<IActionResult> PagarEnTienda(string codigo) =>
         Ejecutar(async () => Ok(await pedidos.CambiarAPagoEnTiendaAsync(codigo)));
 
+    [HttpPost("pedidos/{codigo}/cancelar-pago")]
+    public Task<IActionResult> CancelarPago(string codigo) =>
+        Ejecutar(async () => Ok(await pedidos.CancelarPagoEnLineaAsync(codigo)));
+
     // ---------- Chat ----------
 
     [HttpPost("chat")]

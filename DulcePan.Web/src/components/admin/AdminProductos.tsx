@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { adminApi, urlImagen } from '../../api/client';
+import { normalizarTexto } from '../../lib/texto';
 import { CategoriaAdmin, ProductoAdmin, Sucursal } from '../../types/dulcepan';
 import { SetMensaje } from './AdminPanel';
 
@@ -45,15 +46,16 @@ export function AdminProductos({ sucursales, onCambio, setMensaje }: Props) {
     cargar();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const termino = normalizarTexto(buscar.trim());
   const visibles = useMemo(
     () =>
       productos.filter(
         (p) =>
           (verInactivos || p.activo) &&
           (!filtroCategoria || p.categoria === filtroCategoria) &&
-          (`${p.nombre} ${p.codigo}`.toLowerCase().includes(buscar.trim().toLowerCase()))
+          (!termino || normalizarTexto(`${p.nombre} ${p.codigo}`).includes(termino))
       ),
-    [productos, buscar, filtroCategoria, verInactivos]
+    [productos, termino, filtroCategoria, verInactivos]
   );
 
   const nuevo = () =>

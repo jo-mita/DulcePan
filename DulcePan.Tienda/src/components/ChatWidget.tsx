@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { almacen, tiendaApi } from '../api';
+import { normalizarTexto } from '../texto';
 import { AccionCarrito, ChatMensaje, EstadoChat, FaqItem } from '../types';
 
 interface Props {
@@ -104,9 +105,11 @@ export function ChatWidget({ abierto, setAbierto, semilla, limpiarSemilla, onAcc
   }, [mensajes.length, escribiendo, abierto, vista]);
 
   const faqsFiltradas = useMemo(() => {
-    const q = filtroFaq.trim().toLowerCase();
+    const q = normalizarTexto(filtroFaq.trim());
     if (!q) return faqs;
-    return faqs.filter((f) => f.pregunta.toLowerCase().includes(q) || f.respuesta.toLowerCase().includes(q));
+    return faqs.filter(
+      (f) => normalizarTexto(f.pregunta).includes(q) || normalizarTexto(f.respuesta).includes(q)
+    );
   }, [faqs, filtroFaq]);
 
   const enviar = async (contenido: string) => {

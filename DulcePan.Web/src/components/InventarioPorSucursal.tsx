@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState } from 'react';
+import { normalizarTexto } from '../lib/texto';
 import { InventarioItem, Sucursal } from '../types/dulcepan';
 
 const STOCK_BAJO = 10;
@@ -30,7 +31,7 @@ export default function InventarioPorSucursal({ inventario, sucursales, sucursal
     [inventario, sucursales],
   );
 
-  const texto = buscar.trim().toLowerCase();
+  const texto = normalizarTexto(buscar.trim());
   const grupos = useMemo(() => {
     const visibles = sucursales.filter((s) => verSucursal === 'todas' || s.id === verSucursal);
     return visibles.map((s) => {
@@ -40,9 +41,7 @@ export default function InventarioPorSucursal({ inventario, sucursales, sucursal
         .filter(
           (i) =>
             !texto ||
-            i.productoNombre.toLowerCase().includes(texto) ||
-            i.categoria.toLowerCase().includes(texto) ||
-            i.productoCodigo.toLowerCase().includes(texto),
+            normalizarTexto(`${i.productoNombre} ${i.categoria} ${i.productoCodigo}`).includes(texto),
         )
         .sort((a, b) => a.categoria.localeCompare(b.categoria) || a.productoNombre.localeCompare(b.productoNombre));
       // Agrupar por categoría dentro de la sucursal

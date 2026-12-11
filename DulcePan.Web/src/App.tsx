@@ -8,6 +8,7 @@ import { HistorialVentas } from './components/HistorialVentas';
 import { DatosTarjeta, PagoModal } from './components/PagoModal';
 import { PedidosOnline } from './components/PedidosOnline';
 import { AdminPanel } from './components/admin/AdminPanel';
+import { normalizarTexto } from './lib/texto';
 import {
   Abono,
   Cliente,
@@ -172,10 +173,11 @@ export function App({ usuario, onSalir, onCambiarContrasena }: AppProps) {
 
   // Categorías y búsqueda del catálogo del POS (con 50+ productos hace falta filtrar)
   const categoriasPos = Array.from(new Set(inventarioSucursalActual.map((i) => i.categoria).filter(Boolean))).sort();
+  const terminoPos = normalizarTexto(busquedaPos.trim());
   const catalogoPos = inventarioSucursalActual.filter(
     (i) =>
       (!categoriaPos || i.categoria === categoriaPos) &&
-      i.productoNombre.toLowerCase().includes(busquedaPos.trim().toLowerCase())
+      (!terminoPos || normalizarTexto(`${i.productoNombre} ${i.productoCodigo} ${i.categoria}`).includes(terminoPos))
   );
 
   const procesarVenta = async (tarjeta?: DatosTarjeta) => {

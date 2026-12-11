@@ -7,6 +7,7 @@ import { ChatWidget } from './components/ChatWidget';
 import { EstadoPedido } from './components/EstadoPedido';
 import { Pasarela } from './components/Pasarela';
 import { aplicarApariencia } from './paletas';
+import { normalizarTexto } from './texto';
 import { AccionCarrito, Categoria, ItemCarrito, NegocioInfo, Pedido, Producto, Sucursal } from './types';
 
 // La ilustración del local: el cartel de la puerta dice "Abierto" o "Cerrado" según el estado de la tienda
@@ -96,8 +97,6 @@ export function App() {
 
   const portada =
     urlImagen(info?.apariencia?.portadaImagenUrl) ?? (info && !info.abiertoAhora ? PORTADA_CERRADO : PORTADA_ABIERTO);
-  const normalizarTexto = (s: string) =>
-    s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const termino = normalizarTexto(busqueda.trim());
   const visibles = useMemo(
     () =>
@@ -416,6 +415,22 @@ export function App() {
           onTerminar={(p) => {
             setPedidoPorPagar(null);
             setEstadoVisible({ pedido: p, nuevo: true });
+          }}
+          onCancelar={(p) => {
+            setPedidoPorPagar(null);
+            setCarrito((actual) =>
+              actual.length > 0
+                ? actual
+                : p.detalles.map((d) => ({
+                    productoId: d.productoId,
+                    nombre: d.nombre,
+                    precio: d.precioUnitario,
+                    cantidad: d.cantidad,
+                  }))
+            );
+            almacen.borrar('ultimoPedido');
+            cargarProductos();
+            setAviso('Pago cancelado. Tus productos siguen en tu pedido.');
           }}
         />
       )}

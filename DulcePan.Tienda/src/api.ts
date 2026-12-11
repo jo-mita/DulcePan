@@ -55,6 +55,8 @@ export const tiendaApi = {
 
   pagarEnTienda: (codigo: string) => request<Pedido>(`/tienda/pedidos/${codigo}/pagar-en-tienda`, { method: 'POST' }),
 
+  cancelarPago: (codigo: string) => request<Pedido>(`/tienda/pedidos/${codigo}/cancelar-pago`, { method: 'POST' }),
+
   enviarChat: (conversacionId: string | null, clienteNombre: string, mensaje: string) =>
     request<{ conversacionId: string; estado: EstadoChat; mensajes: ChatMensaje[]; accionesCarrito: AccionCarrito[] }>(
       '/tienda/chat',

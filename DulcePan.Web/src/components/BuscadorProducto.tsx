@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { normalizarTexto } from '../lib/texto';
 import { Producto } from '../types/dulcepan';
 
 interface Props {
@@ -11,9 +12,6 @@ interface Props {
 }
 
 const MAX_RESULTADOS = 30;
-
-const normalizar = (t: string) =>
-  t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 /** Campo de búsqueda con sugerencias para elegir un producto por nombre, código o categoría. */
 export default function BuscadorProducto({ productos, value, onChange, stockPorProducto, placeholder }: Props) {
@@ -41,9 +39,9 @@ export default function BuscadorProducto({ productos, value, onChange, stockPorP
   }, [seleccionado]);
 
   const resultados = useMemo(() => {
-    const q = normalizar(texto.trim());
+    const q = normalizarTexto(texto.trim());
     const lista = q
-      ? productos.filter((p) => normalizar(`${p.nombre} ${p.codigo} ${p.categoria}`).includes(q))
+      ? productos.filter((p) => normalizarTexto(`${p.nombre} ${p.codigo} ${p.categoria}`).includes(q))
       : productos;
     return [...lista].sort((a, b) => a.nombre.localeCompare(b.nombre)).slice(0, MAX_RESULTADOS);
   }, [productos, texto]);
