@@ -50,8 +50,9 @@ var carpetaUploads = Path.Combine(builder.Environment.ContentRootPath, "wwwroot"
 Directory.CreateDirectory(carpetaUploads);
 builder.Services.AddSingleton<IAlmacenImagenes>(new AlmacenImagenesDisco(carpetaUploads));
 
-// Chat: asistente con IA (Claude) si hay clave; si no, el asistente básico por palabras clave
+// Chat: asistente con IA (Claude si hay clave, o Ollama local) y respaldo por reglas
 builder.Services.AddHttpClient<AsistenteClaude>(c => c.Timeout = TimeSpan.FromSeconds(40));
+builder.Services.AddHttpClient<AsistenteOllama>(c => c.Timeout = TimeSpan.FromSeconds(60));
 builder.Services.AddScoped<AsistenteReglas>();
 builder.Services.AddScoped<IAsistenteVirtual, AsistenteSelector>();
 
@@ -233,7 +234,8 @@ app.MapGet("/api/health", (IAsistenteVirtual asistente, IPasarelaPago pasarela) 
     timestamp = DateTime.UtcNow
 }));
 
-app.Logger.LogInformation("Asistente del chat: {Asistente}",
-    string.IsNullOrWhiteSpace(opcionesIA.ApiKey) ? "básico (sin clave de IA configurada)" : $"Claude ({opcionesIA.Modelo})");
+using (var scope = app.Services.CreateScope())
+    app.Logger.LogInformation("Asistente del chat: {Asistente}",
+        scope.ServiceProvider.GetRequiredService<IAsistenteVirtual>().Nombre);
 
 app.Run();

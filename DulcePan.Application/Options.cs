@@ -47,10 +47,15 @@ public static class EstadosTienda
 /// <summary>Configuración del asistente con IA (sección "AsistenteIA" de appsettings.json).</summary>
 public class AsistenteIAOptions
 {
-    /// <summary>Clave de la API de Anthropic (Claude). Si está vacía, se usa el asistente básico sin IA.</summary>
+    /// <summary>Clave de la API de Anthropic (Claude). Si está vacía, puede usarse Ollama local o el asistente por reglas.</summary>
     public string ApiKey { get; set; } = string.Empty;
     public string Modelo { get; set; } = "claude-haiku-5-5";
     public int MaxTokens { get; set; } = 700;
+
+    /// <summary>Activa el uso de Ollama local cuando no hay ApiKey de Claude (o como respaldo si Claude falla).</summary>
+    public bool OllamaActivo { get; set; } = false;
+    public string OllamaUrl { get; set; } = "http://localhost:11434";
+    public string OllamaModelo { get; set; } = "qwen3:8b";
 }
 
 /// <summary>Delivery de la tienda web (sección "Delivery" de appsettings.json).</summary>

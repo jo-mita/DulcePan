@@ -56,6 +56,10 @@
 :root[data-tema='oscuro'] .carrito-contador { border-color: var(--masa); }
 
 /* ---------- Menú ---------- */
+:root[data-tema='oscuro'] .menu-buscador input { background: var(--harina); border-color: var(--linea); color: var(--texto); }
+:root[data-tema='oscuro'] .menu-buscador input:focus { border-color: var(--azulejo-claro); }
+:root[data-tema='oscuro'] .menu-buscador-limpiar:hover { background: var(--superficie); }
+:root[data-tema='oscuro'] .menu-vacio { background: var(--harina); border-color: var(--linea); }
 :root[data-tema='oscuro'] .selector-sucursal button { border-color: var(--linea); }
 :root[data-tema='oscuro'] .selector-sucursal button:hover:not(.activo) { border-color: var(--azulejo-claro); }
 /* antes: fondo --corteza + texto blanco; sobre fondo oscuro no se distinguiría */

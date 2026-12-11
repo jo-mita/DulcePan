@@ -20,6 +20,7 @@ export function App() {
   const [listaCategorias, setListaCategorias] = useState<Categoria[]>([]);
   const [sucursalId, setSucursalIdState] = useState<string>(almacen.leer('sucursal', ''));
   const [categoria, setCategoria] = useState<string>('Todo');
+  const [busqueda, setBusqueda] = useState<string>('');
   const [carrito, setCarrito] = useState<ItemCarrito[]>(almacen.leer('carrito', []));
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const [chatAbierto, setChatAbierto] = useState(false);
@@ -95,9 +96,17 @@ export function App() {
 
   const portada =
     urlImagen(info?.apariencia?.portadaImagenUrl) ?? (info && !info.abiertoAhora ? PORTADA_CERRADO : PORTADA_ABIERTO);
+  const normalizarTexto = (s: string) =>
+    s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const termino = normalizarTexto(busqueda.trim());
   const visibles = useMemo(
-    () => productos.filter((p) => categoria === 'Todo' || p.categoria === categoria),
-    [productos, categoria]
+    () =>
+      productos.filter((p) => {
+        if (categoria !== 'Todo' && p.categoria !== categoria) return false;
+        if (!termino) return true;
+        return normalizarTexto(`${p.nombre} ${p.categoria} ${p.descripcion}`).includes(termino);
+      }),
+    [productos, categoria, termino]
   );
 
   const etiquetasVitrina = useMemo(
@@ -232,6 +241,27 @@ export function App() {
             </div>
           </div>
 
+          <div className="menu-buscador">
+            <span className="menu-buscador-icono" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder="Buscar producto o ingrediente (ej. pan sobao, bizcocho, coco)…"
+              aria-label="Buscar producto en el menú"
+            />
+            {busqueda && (
+              <button
+                type="button"
+                className="menu-buscador-limpiar"
+                onClick={() => setBusqueda('')}
+                aria-label="Limpiar búsqueda"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
           <div className="categorias" role="tablist" aria-label="Categorías">
             {categorias.map((c) => (
               <button key={c} role="tab" aria-selected={c === categoria} className={c === categoria ? 'activa' : ''} onClick={() => setCategoria(c)}>
@@ -248,7 +278,38 @@ export function App() {
             </div>
           )}
 
-          <ul className="estante-productos">
+          {termino && (
+            <p className="menu-busqueda-estado muted">
+              Mostrando {visibles.length} {visibles.length === 1 ? 'producto' : 'productos'} para «{busqueda.trim()}»
+              {categoria !== 'Todo' && (
+                <>
+                  {' '}en {categoria} ·{' '}
+                  <button type="button" className="btn-texto" onClick={() => setCategoria('Todo')}>
+                    Buscar en Todo
+                  </button>
+                </>
+              )}
+            </p>
+          )}
+
+          {visibles.length === 0 && !errorCarga ? (
+            <div className="menu-vacio">
+              <p>No encontramos productos que coincidan{termino ? ` con «${busqueda.trim()}»` : ''}.</p>
+              <div className="menu-vacio-acciones">
+                {busqueda && (
+                  <button type="button" className="btn" onClick={() => setBusqueda('')}>
+                    Limpiar búsqueda
+                  </button>
+                )}
+                {categoria !== 'Todo' && (
+                  <button type="button" className="btn btn-claro" onClick={() => setCategoria('Todo')}>
+                    Ver todas las categorías
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <ul className="estante-productos">
             {visibles.map((p) => {
               const enCarrito = cantidadEnCarrito(p.id);
               const agotado = p.disponible <= 0;
@@ -295,6 +356,7 @@ export function App() {
               );
             })}
           </ul>
+          )}
         </section>
 
         {/* ---------- Sucursales ---------- */}
